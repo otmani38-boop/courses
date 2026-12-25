@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Courses">
+<meta name="format-detection" content="telephone=no">
+<title>Nos courses</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--fond:#fff;--gris:#F3F5F2;--encre:#17301F;--doux:#59675E;--or:#FF8A2A;--trait:#E6EAE4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.35 'Bricolage Grotesque',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom))}
+h1{margin:0;font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{margin:24px 0 10px;font-size:16px;font-weight:700}
+p{margin:6px 0}
+.doux{color:var(--doux);font-size:14px}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,textarea{width:100%;border:0;border-radius:12px;background:var(--gris);padding:11px 14px;font-size:16px}
+textarea{resize:vertical;min-height:84px}
+.tete{position:sticky;top:0;z-index:2;background:var(--fond);margin:0 -16px;padding:12px 16px 10px}
+.rayons{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px;border-bottom:1px solid var(--trait)}
+.rayons::-webkit-scrollbar{display:none}
+.rayons button{flex:none;min-height:44px;padding:0;background:none;color:var(--doux);font-size:14px;font-weight:500;border-bottom:2px solid transparent}
+.rayons [aria-pressed=true]{color:var(--encre);font-weight:700;border-color:var(--or)}
+.mag{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mag select{font:inherit;font-weight:600;color:inherit;border:1px solid var(--trait);border-radius:10px;background:#fff;min-height:44px;padding:0 10px}
+.puces{display:flex;flex-direction:column}
+.puce{text-align:left;min-height:46px;padding:8px 0;background:none;border-bottom:1px solid var(--trait);font-size:15px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:20px 12px}
+.tuile{position:relative;background:none;padding:0;text-align:left;display:flex;flex-direction:column;font-size:13px;line-height:1.25;min-width:0}
+.tuile .ph{display:grid;place-items:center;width:100%;height:104px;margin-bottom:7px}
+.tuile img{max-width:88%;height:100px;object-fit:contain}
+.tuile small{color:var(--doux);font-size:12px}
+.tuile .n{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.corps{display:flex;flex-direction:column;width:100%;padding:0;background:none;text-align:left;font-size:inherit;line-height:inherit}
+.plus{position:absolute;top:68px;right:0;width:36px;height:36px;border-radius:18px;background:#fff;border:1px solid #C9D1CA;display:grid;place-items:center;font-size:20px;line-height:1;pointer-events:none}
+.plus::before{content:'+'}
+.pas{position:absolute;top:66px;right:0;display:flex;align-items:center;height:40px;border-radius:20px;background:var(--or);font-size:15px}
+.pas button{width:36px;height:40px;padding:0;background:none;font-size:21px;line-height:1}
+.pas b{min-width:18px;text-align:center}
+.mots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 18px}
+.mot{position:relative;display:flex;border-bottom:1px solid var(--trait);font-size:14px}
+.mot .corps{min-height:48px;padding:6px 40px 6px 0;justify-content:center;overflow-wrap:anywhere}
+.mot.on .corps{padding-right:96px;font-weight:700}
+.mot .plus{top:8px;width:32px;height:32px}
+.mot .pas{top:4px}
+.autres>summary{padding:14px 0;color:var(--doux);font-size:14px;font-weight:600;cursor:pointer}
+.sec{min-height:44px;border-radius:12px;padding:0 14px;background:var(--gris);font-weight:600;font-size:14px}
+.carte{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
+.ligne{display:flex;align-items:center;gap:8px;border-top:1px solid var(--trait)}
+.ligne:first-child{border-top:0}
+.coche{flex:1;min-width:0;min-height:52px;padding:6px 0;background:none;text-align:left;font-size:15px;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.coche img{flex:none;width:40px;height:44px;object-fit:contain}
+.coche small{display:block;color:var(--doux);font-size:12px}
+.coche i{flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid #7D9184;display:grid;place-items:center;font-style:normal;font-weight:800;color:transparent}
+.coche[aria-pressed=true]{color:#5B6E61;text-decoration:line-through}
+.coche[aria-pressed=true] i{background:var(--or);border-color:var(--or);color:var(--encre)}
+.q{flex:none;display:flex;align-items:center;font-weight:700}
+.q button{width:40px;height:44px;background:none;font-size:22px}
+.q b{min-width:18px;text-align:center}
+.pri{min-height:48px;border-radius:12px;padding:0 18px;background:var(--or);font-weight:700;font-size:16px}
+.lien{background:none;min-height:44px;padding:0 6px;font-weight:600;font-size:15px;text-decoration:underline}
+.bloc{border-bottom:1px solid var(--trait);padding:14px 0}
+.bloc h3{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.jour{color:var(--doux);font-size:14px;font-weight:600;text-transform:capitalize}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bloc .pri{min-height:44px;border-radius:14px;font-size:15px;padding:0 14px}
+ol{margin:10px 0 0;padding-left:20px;font-size:15px}
+li{margin:4px 0}
+.bas{position:fixed;inset:auto 0 0;z-index:3;background:#fff;border-top:1px solid var(--trait);padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.bas nav{max-width:536px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:8px}
+.bas nav button{min-height:46px;border-radius:14px;background:none;color:var(--doux);font-weight:600;font-size:14px}
+.bas nav [aria-current=page]{background:var(--gris);color:var(--encre);font-weight:700}
+#envoi{background:var(--fond);margin:0 -12px;padding:10px 16px}
+#envoi button{display:block;width:100%;max-width:528px;margin:auto}
+#info{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:var(--encre);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:600}
+dialog{border:0;border-radius:18px;padding:20px 16px;background:var(--fond);color:inherit;width:min(520px,calc(100% - 24px));max-height:86vh;overflow-y:auto}
+dialog::backdrop{background:rgba(23,48,31,.55)}
+dialog h2{margin-top:0;font-size:19px}
+dialog label{display:block;font-weight:600;margin:10px 0 6px}
+</style>
+</head>
+<body>
+<main id="page"></main>
+<div id="info" role="status" hidden></div>
+<div class="bas">
+  <div id="envoi"><button class="pri" id="envoyer">Envoyer la liste</button></div>
+  <nav aria-label="Navigation" id="nav"></nav>
+</div>
+<dialog id="boite"></dialog>
+<script>
+const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
+const F = 'M24 15q1-10 12-10q0 10-12 10z';
+const V = '#3E8E41', V2 = '#7DB84A';
+const TIGES = 'M23 18L13 5l5-1 6 9 6-9 5 1-10 13z';
+// id : [nom, rayon, mois de début, mois de fin, corps, couleur, détail, couleur, feuille, couleur]
+const P = {
+  pomme: ['Pomme', 'f', 9, 4, ell(18, 29, 11, 13) + ell(30, 29, 11, 13), '#D93A32', ell(14, 25, 2.5, 4.5), '#F7A59D', F, V],
+  poire: ['Poire', 'f', 8, 3, ell(24, 32, 13, 12) + ell(24, 20, 7.5, 9), '#C9CB3C', ell(18, 31, 2.5, 4.5), '#EEF09A', F, V],
+  clementine: ['Clémentine', 'f', 11, 2, ell(24, 29, 16, 13), '#FF8A1F', ell(24, 18.5, 3, 1.5), '#B85400', F, V],
+  orange: ['Orange', 'f', 12, 4, ell(24, 28, 15), '#FFA022', ell(24, 28, 11), '#FFC66B', F, V],
+  citron: ['Citron', 'f', 11, 3, 'M5 27q5-3 8-8q11-9 22 0q3 5 8 8q-5 3-8 8q-11 9-22 0q-3-5-8-8z', '#F5CB1D', ell(17, 23, 4, 2.5), '#FFF0A0', F, V],
+  kiwi: ['Kiwi', 'f', 11, 4, ell(24, 25, 15, 13), '#8DC63F', ell(24, 25, 5, 4), '#F6F8DC', ell(24, 25, 18, 16), '#7A5530'],
+  fraise: ['Fraise', 'f', 4, 7, 'M24 44C9 35 6 23 13 17q11-6 22 0C42 23 39 35 24 44z', '#E5322D', ell(18, 25, 1.3, 2) + ell(30, 25, 1.3, 2) + ell(24, 31, 1.3, 2) + ell(24, 21, 1.3, 2), '#FFE08A', 'M10 17l9-3 5-9 5 9 9 3-14 5z', V],
+  rhubarbe: ['Rhubarbe', 'f', 4, 6, 'M12 44l4-28h6l-3 28zM23 44l3-28h6l-2 28z', '#D8475F', 'M15 42l3-25h1l-3 25zM26 42l3-25h1l-3 25z', '#F8B0B8', ell(18, 12, 9, 7) + ell(31, 11, 9, 7), V],
+  cerise: ['Cerise', 'f', 5, 7, ell(15, 34, 9) + ell(33, 34, 9), '#C41E3A', ell(12, 31, 2, 3) + ell(30, 31, 2, 3), '#F08A9A', 'M14 27L27 7l3 1-13 20zM32 27L27 8l3-1 5 20zM28 8q8-6 14 1q-8 5-14-1z', V],
+  abricot: ['Abricot', 'f', 6, 8, ell(24, 29, 14, 13), '#FFAB4A', 'M24 16q-9 12 0 26q-5-13 0-26z', '#D9731A', F, V],
+  peche: ['Pêche', 'f', 6, 9, ell(24, 28, 16, 15), '#FF9270', ell(17, 26, 6, 9), '#FFC09A', F, V],
+  melon: ['Melon', 'f', 6, 9, ell(24, 26, 17, 16), '#E3C878', 'M24 10q-12 16 0 32q-8-16 0-32zM24 10q12 16 0 32q8-16 0-32zM12 15q-6 11 0 22q-3-11 0-22zM36 15q6 11 0 22q3-11 0-22z', '#6E9440', 'M22 11l1-6h3l-1 6z', V],
+  prune: ['Prune', 'f', 7, 9, ell(24, 28, 12, 15), '#6A3B8F', ell(19, 24, 2.5, 5), '#B08FD0', F, V],
+  raisin: ['Raisin', 'f', 8, 10, ell(14, 20, 6) + ell(34, 20, 6) + ell(19, 29, 6) + ell(29, 29, 6) + ell(24, 38, 6), '#6B3F94', ell(24, 20, 6), '#9263BD', 'M23 15l1-10h3l-1 10zM26 10q8-7 14 0q-7 6-14 0z', V],
+  poireau: ['Poireau', 'l', 9, 4, 'M19 45h10l1-20h-12z', '#DDE8B4', 'M18 27l-1-9h14l-1 9z', '#A9D16C', 'M17 19L8 4l8 3 8 9 8-9 8-3-9 15z', V],
+  carotte: ['Carotte', 'l', 1, 12, 'M14 18q10-6 20 0L26 44q-2 3-4 0z', '#F57C1F', 'M17 24h7v1.500h-7zM24 31h6v1.500h-6zM20 36h5v1.500h-5z', '#B95008', TIGES, V],
+  potiron: ['Potiron', 'l', 9, 1, ell(13, 29, 10, 13) + ell(35, 29, 10, 13), '#E8720C', ell(24, 29, 9, 14), '#FF9A35', 'M21 17l1-10 6-2-1 12z', V],
+  endive: ['Endive', 'l', 10, 4, 'M24 4C38 16 38 36 28 45h-8C10 36 10 16 24 4z', '#EFE28A', 'M24 10C30 22 30 36 26 45h-4C18 36 18 22 24 10z', '#FFFCE8', '', V],
+  chou: ['Chou', 'l', 10, 3, ell(24, 26, 16), '#8CC152', 'M23 41V22L13 15l1-2 10 7 10-7 1 2-10 7v19zM24 32l10-6 1 2-11 6zM24 32l-10-6-1 2 11 6z', '#D6ECB2', ell(11, 28, 8, 12) + ell(37, 28, 8, 12), V],
+  betterave: ['Betterave', 'l', 7, 3, ell(24, 29, 13, 12) + 'M20 39h8l-4 8z', '#8E1F4F', ell(18, 26, 2.5, 4), '#C9688F', TIGES, V],
+  patate: ['Pomme de terre', 'l', 1, 12, 'M8 28C8 14 22 11 32 14s12 16 4 23S8 42 8 28z', '#CFA365', ell(19, 24, 1.8) + ell(31, 22, 1.8) + ell(27, 33, 1.8), '#8B6230', '', V],
+  navet: ['Navet', 'l', 10, 4, ell(24, 29, 14, 12) + 'M20 39h8l-4 8z', '#EBD5E5', 'M10 29a14 12 0 0 1 28 0q-14 5-28 0z', '#B0559B', TIGES, V],
+  epinard: ['Épinard', 'l', 3, 5, 'M24 4C38 12 38 30 24 38C10 30 10 12 24 4z', '#2F7D3B', 'M23 14h2v32h-2zM24 24l7-6 1 1-8 7zM24 24l-7-6-1 1 8 7z', '#A8D58B', '', V],
+  asperge: ['Asperge', 'l', 4, 6, 'M12 45V18q4-14 8 0v27zM27 45V15q4-14 8 0v30z', '#7DB84A', 'M12 27l4-5 4 5zM27 24l4-5 4 5zM12 37l4-5 4 5zM27 35l4-5 4 5z', '#3E8E41', '', V],
+  petitpois: ['Petits pois', 'l', 5, 7, 'M3 22q21 26 42 0q-4 22-21 22T3 22z', '#4F9E45', ell(13, 26, 5) + ell(24, 30, 5.500) + ell(35, 26, 5), '#A6DA63', '', V],
+  radis: ['Radis', 'l', 3, 9, ell(24, 28, 11), '#E22F5E', 'M18 37q6 3 12 0l-6 10z', '#FFFFFF', TIGES, V],
+  courgette: ['Courgette', 'l', 5, 9, 'M7 41C1 33 26 7 36 11S15 49 7 41z', '#3F8540', 'M11 37C10 31 26 14 32 14C28 18 14 30 11 37z', '#8FC46B', 'M33 12l6-7 4 4-6 6z', '#A8C96A'],
+  concombre: ['Concombre', 'l', 5, 9, 'M6 40C0 30 30 4 40 9S14 50 6 40z', '#2F7A46', ell(13, 36, 1.200) + ell(20, 29, 1.200) + ell(27, 22, 1.200) + ell(33, 16, 1.200) + ell(20, 36, 1.200) + ell(28, 28, 1.200), '#A7D99B', '', V],
+  tomate: ['Tomate', 'l', 6, 9, ell(24, 29, 16, 14), '#E23A2B', ell(15, 26, 2.500, 4), '#F8A297', 'M24 6l3 8 10-1-8 6 3 6-8-4-8 4 3-6-8-6 10 1z', V],
+  aubergine: ['Aubergine', 'l', 6, 9, 'M10 40C1 28 22 24 28 13l8 6C36 32 21 52 10 40z', '#5B2A7A', 'M12 35C11 30 20 28 25 22C22 29 16 31 12 35z', '#A67CC4', 'M25 15l7-10 4 3-1 3 5 1-3 10z', V],
+  poivron: ['Poivron', 'l', 6, 9, ell(16, 28, 9, 14) + ell(32, 28, 9, 14) + ell(24, 29, 8, 14), '#F2B61C', ell(13, 25, 2, 6), '#FFE9A3', 'M20 16l2-10h5l-1 10z', V],
+  haricot: ['Haricot vert', 'l', 6, 9, 'M6 34Q22 34 38 6l3 2Q26 40 6 38zM12 44Q30 42 43 20l2 2Q33 47 12 47z', '#4F9E45', 'M12 35Q24 32 34 16Q26 34 12 35z', '#A6DA63', '', V],
+};
+
+const CATALOGUE={
+'Fruits et légumes':{
+'Fruits':'Pomme|Poire|Banane|Clémentine|Orange|Orange à jus|Citron|Citron vert|Kiwi|Pamplemousse|Raisin|Fraise|Framboise|Myrtilles|Mûres|Groseilles|Cerise|Abricot|Pêche|Nectarine|Prune|Mirabelle|Melon|Pastèque|Ananas|Mangue|Avocat|Grenade|Figue|Kaki|Litchi|Fruit de la passion|Papaye|Dattes|Noix de coco|Rhubarbe|Châtaignes|Coing',
+'Légumes':'Pomme de terre|Pommes de terre grenaille|Patate douce|Carotte|Oignon jaune|Oignon rouge|Oignon nouveau|Échalote|Ail|Gingembre|Tomate|Tomates cerises|Courgette|Aubergine|Poivron|Concombre|Champignons de Paris|Brocoli|Chou-fleur|Chou|Chou rouge|Chou de Bruxelles|Poireau|Potiron|Butternut|Endive|Épinard|Betterave|Navet|Panais|Céleri-rave|Céleri branche|Fenouil|Radis|Radis noir|Asperge|Artichaut|Haricot vert|Petits pois|Fèves|Blettes|Maïs en épi|Piment|Topinambour',
+'Salades et herbes':'Laitue|Batavia|Feuille de chêne|Iceberg|Mâche|Roquette|Jeunes pousses|Salade en sachet|Persil|Coriandre|Basilic|Menthe|Ciboulette|Thym frais|Romarin|Aneth',
+'Fruits secs':'Amandes|Noix|Noisettes|Noix de cajou|Pistaches|Cacahuètes|Raisins secs|Abricots secs|Pruneaux|Mélange de graines|Graines de chia|Graines de courge'},
+'Viande et poisson':{
+'Volaille':'Filets de poulet|Poulet entier|Cuisses de poulet|Pilons de poulet|Ailes de poulet|Escalopes de dinde|Rôti de dinde|Magret de canard|Cuisse de canard confite|Nuggets de poulet|Cordons bleus',
+'Bœuf et veau':'Steaks hachés|Bœuf haché|Entrecôte|Faux-filet|Bavette|Rosbif|Bœuf à bourguignon|Pot-au-feu|Escalopes de veau|Rôti de veau|Boulettes de bœuf',
+'Agneau et porc':"Gigot d'agneau|Côtelettes d'agneau|Épaule d'agneau|Merguez|Côtes de porc|Rôti de porc|Filet mignon de porc|Échine de porc|Saucisses de Toulouse|Chipolatas",
+'Charcuterie':'Jambon blanc|Jambon de dinde|Blanc de poulet|Jambon cru|Lardons|Allumettes de volaille|Bacon|Saucisson|Chorizo|Rosette|Pâté de campagne|Rillettes|Saucisses knacks|Mortadelle|Bresaola|Foie gras',
+'Poisson et fruits de mer':'Pavés de saumon|Dos de cabillaud|Filets de merlu|Truite|Thon frais|Dorade|Bar|Sardines fraîches|Saumon fumé|Truite fumée|Crevettes cuites|Crevettes crues|Gambas|Moules|Noix de Saint-Jacques|Calamars|Surimi|Tarama|Poisson pané',
+'Végétarien':'Tofu nature|Tofu fumé|Steaks végétaux|Falafels|Galettes de légumes|Seitan'},
+'Crèmerie':{
+'Lait et œufs':"Œufs|Œufs bio|Lait demi-écrémé|Lait entier|Lait écrémé|Lait sans lactose|Boisson à l'amande|Boisson à l'avoine|Boisson au soja|Lait ribot",
+'Beurre et crème':'Beurre doux|Beurre demi-sel|Margarine|Crème fraîche|Crème liquide|Crème légère|Crème végétale|Chantilly',
+'Fromages':'Fromage râpé|Emmental|Comté|Gruyère|Parmesan|Mozzarella|Burrata|Feta|Fromage de chèvre|Camembert|Brie|Coulommiers|Reblochon|Raclette|Roquefort|Bleu|Cantal|Tomme|Gouda|Cheddar|Mimolette|Mascarpone|Ricotta|Fromage frais à tartiner|Fromage ail et fines herbes|Fromage fondu en portions|Halloumi|Tranches pour croque-monsieur|Tranches pour burger',
+'Yaourts et desserts':'Yaourts nature|Yaourts aux fruits|Yaourts à la vanille|Yaourts grecs|Skyr|Fromage blanc|Petits-suisses|Yaourts à boire|Yaourts au soja|Crèmes dessert|Mousse au chocolat|Riz au lait|Compotes fraîches|Îles flottantes|Flan au caramel|Tiramisu|Panna cotta'},
+'Traiteur frais':{
+'Plats et pâtes':'Pizza fraîche|Pâte à pizza|Pâte feuilletée|Pâte brisée|Pâte sablée|Raviolis frais|Tortellinis|Gnocchis|Quiche lorraine|Lasagnes fraîches|Soupe fraîche|Nems|Samoussas|Sushis|Sandwichs|Croque-monsieur',
+'Apéro et salades':'Houmous|Guacamole|Tzatziki|Taboulé|Carottes râpées|Céleri rémoulade|Piémontaise|Olives vertes|Olives noires|Tomates séchées|Blinis|Tapenade'},
+'Pain et viennoiserie':{
+'Pain':'Baguette|Pain de campagne|Pain complet|Pain aux céréales|Pain de mie|Pain de mie complet|Pains burger|Pains hot-dog|Pain pita|Wraps|Naans|Pain sans gluten|Biscottes|Pain grillé suédois|Galettes de riz|Croûtons',
+'Viennoiserie':'Croissants|Pains au chocolat|Pains au lait|Brioche tranchée|Brioche tressée|Chaussons aux pommes|Crêpes|Pancakes|Gaufres|Madeleines|Quatre-quarts|Muffins|Donuts|Beignets'},
+'Épicerie salée':{
+'Pâtes, riz et céréales':'Spaghetti|Penne|Coquillettes|Farfalle|Fusilli|Tagliatelles|Macaronis|Lasagnes sèches|Vermicelles|Pâtes complètes|Nouilles chinoises|Vermicelles de riz|Riz basmati|Riz thaï|Riz long|Riz rond|Riz complet|Riz à risotto|Semoule|Boulgour|Quinoa|Blé|Polenta|Purée en flocons',
+'Légumes secs':'Lentilles vertes|Lentilles corail|Pois chiches secs|Pois cassés|Haricots blancs secs|Haricots rouges secs',
+'Conserves':"Tomates pelées|Tomates concassées|Concentré de tomate|Coulis de tomate|Maïs en boîte|Pois chiches en boîte|Haricots rouges en boîte|Lentilles en boîte|Haricots verts en boîte|Petits pois carottes|Champignons en boîte|Cœurs de palmier|Macédoine|Thon en boîte|Sardines en boîte|Maquereaux en boîte|Anchois|Raviolis en boîte|Cassoulet|Choucroute|Couscous en boîte|Soupe en brique|Cornichons|Câpres",
+'Sauces et condiments':"Sauce tomate basilic|Sauce bolognaise|Pesto|Mayonnaise|Ketchup|Moutarde|Moutarde à l'ancienne|Sauce burger|Sauce barbecue|Sauce algérienne|Sauce samouraï|Sauce blanche|Sauce soja|Sauce nuoc-mâm|Sauce piquante|Harissa|Vinaigrette|Lait de coco|Pâte de curry|Béchamel",
+'Huiles et vinaigres':"Huile d'olive|Huile de tournesol|Huile de colza|Huile de sésame|Vinaigre balsamique|Vinaigre de cidre|Vinaigre de vin|Vinaigre blanc alimentaire|Jus de citron",
+'Sel, épices et bouillons':"Sel fin|Gros sel|Fleur de sel|Poivre noir|Paprika|Cumin|Curcuma|Curry|Ras el-hanout|Cannelle|Muscade|Herbes de Provence|Origan|Laurier|Ail en poudre|Piment d'Espelette|Bouillon de légumes|Bouillon de volaille|Bouillon de bœuf|Fond de veau",
+'Apéritif':'Chips nature|Chips à saveur|Tortillas|Sauce salsa|Biscuits apéritif|Crackers|Gressins|Bretzels|Pop-corn|Cacahuètes grillées|Mini-saucissons'},
+'Épicerie sucrée':{
+'Petit déjeuner':'Café moulu|Café en grains|Capsules de café|Dosettes de café|Café soluble|Thé noir|Thé vert|Infusion|Chocolat en poudre|Céréales au chocolat|Céréales au miel|Corn flakes|Muesli|Granola|Flocons d’avoine|Miel|Confiture de fraises|Confiture d’abricots|Gelée|Pâte à tartiner|Beurre de cacahuète|Sirop d’érable',
+'Pâtisserie':"Farine|Sucre|Sucre roux|Sucre glace|Sucre vanillé|Sucre en morceaux|Levure chimique|Levure de boulanger|Maïzena|Poudre d'amandes|Noix de coco râpée|Extrait de vanille|Chocolat noir pâtissier|Pépites de chocolat|Cacao|Lait concentré sucré|Gélatine|Agar-agar|Fleur d'oranger|Colorants alimentaires|Bougies d'anniversaire|Édulcorant",
+'Biscuits et gâteaux':'Biscuits au chocolat|Cookies|Petits-beurre|Sablés|Boudoirs|Spéculoos|Gaufrettes|Biscuits fourrés|Barres de céréales|Pain d’épices|Brownie|Cake aux fruits|Macarons',
+'Chocolat et confiserie':'Chocolat noir|Chocolat au lait|Chocolat blanc|Barres chocolatées|Bonbons|Chewing-gums|Caramels|Boîte de chocolats|Compotes en gourdes|Compotes|Fruits au sirop'},
+'Boissons':{
+'Eaux et sirops':'Eau plate|Eau gazeuse|Eau aromatisée|Sirop de menthe|Sirop de grenadine|Sirop de citron',
+'Jus et sodas':"Jus d'orange|Jus de pomme|Jus multifruits|Jus de raisin|Jus d'ananas|Smoothie|Cola|Cola sans sucres|Limonade|Soda à l'orange|Thé glacé|Tonic|Ginger beer|Boisson énergisante",
+'Bières, vins et alcools':'Bière blonde|Bière blanche|Bière sans alcool|Cidre|Vin rouge|Vin blanc|Vin rosé|Champagne|Crémant|Apéritif anisé|Rhum|Vodka|Gin|Whisky'},
+'Surgelés':{
+'Légumes et frites':'Frites|Potatoes|Pommes noisettes|Haricots verts surgelés|Petits pois surgelés|Épinards surgelés|Brocolis surgelés|Poêlée de légumes|Ratatouille surgelée|Oignons émincés surgelés|Herbes surgelées|Champignons surgelés',
+'Viandes et poissons':'Steaks hachés surgelés|Filets de poulet surgelés|Filets de colin surgelés|Pavés de saumon surgelés|Poisson pané surgelé|Crevettes surgelées|Fruits de mer surgelés',
+'Plats':'Pizza surgelée|Lasagnes surgelées|Hachis parmentier|Quiche surgelée|Gratin dauphinois|Nems surgelés|Paella|Feuilletés apéritif|Pain surgelé',
+'Glaces et desserts':'Glace à la vanille|Glace au chocolat|Sorbet|Cônes glacés|Bâtonnets glacés|Fruits rouges surgelés|Bûche glacée|Tarte surgelée|Glaçons'},
+'Hygiène et beauté':{
+'Corps et cheveux':'Gel douche|Savon|Savon liquide mains|Shampooing|Après-shampooing|Masque cheveux|Gel coiffant|Laque|Coloration cheveux|Déodorant|Crème hydratante|Crème mains|Huile corporelle|Crème solaire|Bain moussant',
+'Visage et maquillage':'Eau micellaire|Démaquillant|Crème de jour|Crème de nuit|Baume à lèvres|Mascara|Vernis|Dissolvant|Cotons|Cotons-tiges|Lingettes démaquillantes',
+'Dents et rasage':'Dentifrice|Brosse à dents|Brossettes|Bain de bouche|Fil dentaire|Rasoirs|Lames de rasoir|Mousse à raser|Après-rasage|Crème dépilatoire|Bandes de cire',
+'Papier et protection':'Papier toilette|Mouchoirs|Serviettes hygiéniques|Tampons|Protège-slips|Culottes menstruelles|Préservatifs|Pansements|Gel hydroalcoolique|Sérum physiologique'},
+'Maison et entretien':{
+'Linge':'Lessive liquide|Lessive en capsules|Lessive en poudre|Adoucissant|Détachant|Lingettes anti-décoloration|Lessive textiles délicats|Désodorisant textile',
+'Vaisselle':'Liquide vaisselle|Pastilles lave-vaisselle|Sel lave-vaisselle|Liquide de rinçage|Éponges|Tampons à récurer|Gants de ménage|Torchons',
+'Ménage':'Nettoyant multi-usages|Nettoyant sol|Nettoyant vitres|Nettoyant salle de bain|Nettoyant cuisine|Gel WC|Blocs WC|Javel|Vinaigre blanc ménager|Bicarbonate|Savon noir|Anticalcaire|Déboucheur|Lingettes ménagères|Microfibres|Balai|Serpillière|Recharges aspirateur|Désodorisant|Bougie parfumée|Insecticide',
+'Cuisine et papier':'Essuie-tout|Serviettes en papier|Papier cuisson|Papier aluminium|Film alimentaire|Sacs congélation|Boîtes de conservation|Filtres à café|Sacs-poubelle 30 L|Sacs-poubelle 50 L|Sacs-poubelle 100 L|Gobelets|Assiettes en carton|Allumettes',
+'Divers':'Piles AA|Piles AAA|Ampoules|Multiprise|Colle|Ruban adhésif|Stylos|Cahier|Enveloppes|Papier cadeau|Fleurs|Terreau|Charbon de bois|Sacs de courses'},
+'Bébé':{
+'Repas':'Lait infantile 1er âge|Lait infantile 2e âge|Lait de croissance|Petits pots légumes|Petits pots fruits|Petits plats bébé|Céréales bébé|Biscuits bébé|Eau pour biberon',
+'Soin':'Couches|Couches-culottes|Lingettes bébé|Liniment|Crème pour le change|Gel lavant bébé|Coton bébé|Biberon|Tétine'},
+'Animaux':{
+'Chat':'Croquettes chat|Pâtée chat|Friandises chat|Litière',
+'Chien':'Croquettes chien|Pâtée chien|Friandises chien|Sacs à crottes',
+'Autres':'Graines pour oiseaux|Nourriture rongeurs|Nourriture poissons|Foin'},
+};
+const RECETTES=[
+["Saumon et fondue de poireaux",30,"Poireau|Pavés de saumon|Crème fraîche|Riz basmati","Émince les poireaux et fais-les fondre 15 min à feu doux.|Ajoute la crème, sale et poivre.|Cuis bien le saumon à la poêle et sers avec le riz."],
+["Velouté potiron carotte",35,"Potiron|Carotte|Pomme de terre|Crème fraîche","Coupe les légumes en morceaux.|Couvre d'eau et fais cuire 25 min.|Mixe avec la crème."],
+["Gratin d'endives au jambon",50,"Endive|Jambon blanc|Lait demi-écrémé|Beurre doux|Farine|Fromage râpé","Fais cuire les endives 20 min, puis égoutte-les bien.|Prépare une béchamel avec le beurre, la farine et le lait.|Roule-les dans le jambon, nappe, ajoute le fromage et enfourne 20 min à 200 °C."],
+["Crumble pomme poire",45,"Pomme|Poire|Beurre doux|Farine|Sucre","Coupe les fruits en dés dans un plat.|Mélange le beurre, la farine et le sucre du bout des doigts.|Couvre les fruits et enfourne 30 min à 180 °C."],
+["Salade betterave orange",25,"Betterave|Orange|Lentilles vertes|Huile d'olive","Fais cuire les lentilles et laisse-les tiédir.|Coupe des betteraves cuites et les oranges.|Mélange avec un filet d'huile d'olive."],
+["Risotto aux asperges",35,"Asperge|Petits pois|Riz à risotto|Parmesan|Beurre doux|Bouillon de légumes","Fais revenir le riz dans le beurre.|Ajoute le bouillon chaud petit à petit, 18 min.|Ajoute les légumes cuits et le parmesan."],
+["Omelette aux épinards",15,"Épinard|Œufs|Beurre doux|Fromage râpé","Fais tomber les épinards dans le beurre.|Verse les œufs battus.|Ajoute le fromage et plie."],
+["Ratatouille",55,"Tomate|Courgette|Aubergine|Poivron|Oignon jaune|Huile d'olive","Coupe les légumes en dés.|Fais-les dorer séparément dans l'huile.|Réunis tout et laisse mijoter 30 min."],
+["Clafoutis aux cerises",50,"Cerise|Œufs|Lait demi-écrémé|Farine|Sucre","Mélange les œufs, le sucre, la farine et le lait.|Verse sur les cerises dans un plat beurré.|Enfourne 40 min à 180 °C."],
+["Pâtes courgette et ricotta",20,"Courgette|Penne|Ricotta|Huile d'olive","Fais dorer les courgettes en rondelles.|Cuis les pâtes et garde un peu d'eau.|Mélange le tout avec la ricotta."],
+["Tomates mozzarella",10,"Tomate|Mozzarella|Basilic|Huile d'olive","Coupe les tomates et la mozzarella en tranches.|Ajoute l'huile, le basilic et du sel."],
+["Spaghetti bolognaise",40,"Spaghetti|Bœuf haché|Tomates concassées|Oignon jaune|Ail|Carotte","Fais revenir l'oignon, l'ail et la carotte.|Ajoute la viande et fais-la bien cuire.|Verse les tomates, laisse mijoter 25 min et sers sur les pâtes."],
+["Poulet au curry",30,"Filets de poulet|Lait de coco|Curry|Oignon jaune|Riz basmati","Fais dorer l'oignon et le poulet en morceaux.|Ajoute le curry et le lait de coco.|Laisse mijoter 15 min, jusqu'à ce que le poulet soit cuit à cœur."],
+["Chili con carne",45,"Bœuf haché|Haricots rouges en boîte|Tomates concassées|Oignon jaune|Cumin|Riz long","Fais revenir l'oignon et la viande.|Ajoute les tomates, les haricots et le cumin.|Laisse mijoter 30 min et sers avec le riz."],
+["Lasagnes",75,"Lasagnes sèches|Bœuf haché|Sauce tomate basilic|Béchamel|Fromage râpé","Fais bien cuire la viande et mélange-la à la sauce tomate.|Alterne pâtes, viande et béchamel.|Ajoute le fromage et enfourne 40 min à 180 °C."],
+["Quiche lorraine maison",50,"Pâte brisée|Lardons|Œufs|Crème liquide|Lait demi-écrémé","Fais dorer les lardons et mets-les sur la pâte.|Verse les œufs battus avec la crème et le lait.|Enfourne 35 min à 180 °C."],
+["Burgers maison",25,"Pains burger|Steaks hachés|Tranches pour burger|Tomates cerises|Laitue|Sauce burger|Frites","Lance les frites au four.|Cuis les steaks à cœur et fais fondre le fromage dessus.|Toaste les pains et monte les burgers."],
+["Tacos au poulet",25,"Wraps|Filets de poulet|Maïs en boîte|Guacamole|Crème fraîche|Fromage râpé","Coupe le poulet en lamelles et fais-le bien cuire.|Garnis les wraps.|Roule et sers chaud."],
+["Couscous poulet merguez",60,"Semoule|Cuisses de poulet|Merguez|Carotte|Navet|Pois chiches en boîte|Ras el-hanout","Fais dorer le poulet, couvre d'eau avec les légumes et les épices.|Laisse mijoter 45 min, ajoute les pois chiches.|Fais bien cuire les merguez et prépare la semoule."],
+["Dahl de lentilles corail",30,"Lentilles corail|Lait de coco|Tomates concassées|Oignon jaune|Curry|Riz basmati","Fais revenir l'oignon avec le curry.|Ajoute les lentilles, les tomates, le lait de coco et un verre d'eau.|Laisse mijoter 20 min et sers avec le riz."],
+["Riz sauté aux crevettes",20,"Riz thaï|Crevettes cuites|Œufs|Petits pois surgelés|Sauce soja|Oignon nouveau","Cuis le riz.|Fais sauter les œufs, les petits pois et les crevettes.|Ajoute le riz et la sauce soja."],
+["Hachis parmentier maison",50,"Pommes de terre grenaille|Bœuf haché|Oignon jaune|Lait demi-écrémé|Beurre doux|Fromage râpé","Cuis et écrase les pommes de terre avec le lait et le beurre.|Fais bien cuire la viande avec l'oignon.|Monte en couches et enfourne 20 min à 200 °C."],
+["Cabillaud au four",30,"Dos de cabillaud|Citron|Huile d'olive|Haricots verts surgelés|Riz basmati","Pose le poisson dans un plat avec le citron et l'huile.|Enfourne 15 min à 200 °C.|Sers avec les haricots et le riz."],
+["Croque-monsieur maison",15,"Pain de mie|Jambon blanc|Fromage râpé|Béchamel","Garnis le pain de béchamel, jambon et fromage.|Referme et ajoute du fromage dessus.|Passe au four 10 min à 200 °C."],
+["Shakshuka",25,"Œufs|Tomates concassées|Oignon jaune|Ail|Cumin|Paprika|Pain pita","Fais revenir l'oignon, l'ail et les épices.|Ajoute les tomates et laisse réduire 10 min.|Casse les œufs dedans et couvre jusqu'à ce qu'ils soient pris."],
+["Gnocchis crème champignons",15,"Gnocchis|Champignons de Paris|Crème fraîche|Parmesan|Ail","Fais dorer les champignons avec l'ail.|Ajoute la crème.|Mélange avec les gnocchis cuits et le parmesan."],
+["Raclette",30,"Raclette|Pommes de terre grenaille|Jambon blanc|Jambon cru|Cornichons|Laitue","Cuis les pommes de terre à l'eau.|Dispose la charcuterie et les cornichons.|Fais fondre le fromage."],
+["Crêpes maison",30,"Farine|Œufs|Lait demi-écrémé|Beurre doux|Sucre","Mélange la farine et les œufs, puis le lait petit à petit.|Ajoute un peu de beurre fondu.|Cuis dans une poêle bien chaude."],
+].map(([n,t,i,e])=>({n,t,i:i.split('|'),e:e.split('|')}));
+
+const BRUT="#Fruits secs\nN~4008258065044~fr.40~Seeberger~Amandes~500 g\nD~4335619109360~fr.25~Lidl~Cacahuètes~500 g\nN~3168930008286~fr.31~Bénénuts~Cocktail classique non salé~100 g\nF~3263850586910~fr.14~Franprix~Amandes grillées salées~\nN~3068233500404~fr.90~Color Foods~Dattes Deglet Nour~500 g\nN~3270720090064~fr.51~Daco Bello~Mélange Formule éclat~200 g\n#Volaille\nN~5413458017578~fr.23~Plukon~Filets de poulet~1 kg\nN~3596690122094~fr.59~Père Dodu~Nuggets de poulet~400 g\nL~3564700677643~fr.8~Marque Repère~Poulet fermier jaune entier~1,25 kg\nN~3266980026714~fr.31~Le Gaulois~Panés bolognaise x2~200 g\nA~3254563019390~fr.12~Auchan~Filets de poulet~\n#Charcuterie\nA~3596710457915~fr.82~Auchan~Véritable jambon persillé~180 g\nN~3154230810131~fr.158~Herta~Jambon Le Bon Paris 4 tranches~140 g\nN~3154230809890~fr.111~Herta~Jambon Le Bon Paris à l'étouffée~210 g\nN~3154230809487~fr.77~Herta~Jambon Le Bon Paris -25 % de sel~70 g\nL~3661112501808~fr.11~Marque Repère~Jambon supérieur sans nitrites~210 g\nN~3095754302019~fr.16~Fleury Michon~Jambon Le Paris léger~120 g\nL~3661112096328~fr.22~Marque Repère~Jambon de Paris 10 tranches~450 g\nA~3254566570638~fr.71~Auchan~Saucisson sec des Pyrénées~250 g\nN~3154230046226~fr.3~Herta~Cervelas~200 g\nN~3154230806615~fr.46~Herta~Chorizo fort~280 g\n#Poisson et fruits de mer\nN~3033610062516~fr.32~Labeyrie~Saumon fumé du Pacifique~120 g\nN~3521042206511~fr.108~Compagnie des Pêches~Surimi x10 sachets~500 g\nN~3599740007273~fr.29~Findus~Tranches panées de colin~400 g\nN~3599741004455~fr.19~Findus~Double Délice tomates et colin~600 g\n#Végétarien\nN~7613035694989~fr.208~Garden Gourmet~Boulettes aux légumes~200 g\nN~7613036278508~fr.151~Garden Gourmet~Émincés de soja~160 g\nA~3596710537648~fr.52~Auchan~Hachés blé et pois~150 g\nN~3083680774789~fr.67~Bonduelle~Galettes haricots verts carottes~300 g\nN~3770020359002~fr.4~Dévore~Strips végétaux~160 g\nN~3175681235021~fr.33~Céréal Bio~Croq' soja, pomme de terre et emmental~200 g\n#Lait et œufs\nN~3428274960078~fr.85~Lactel~Lait de chèvre~1 L\nA~3596710476800~fr.140~Auchan~Lait demi-écrémé bio~1 L\nN~3181550000164~fr.71~Cacolac~Lait au cacao~6 x 25 cl\nN~3250392128395~fr.12~Pommette~Lait de croissance bio~6 x 1 L\nL~3564700781333~fr.8~Delisse~Lait demi-écrémé~6 x 25 cl\nL~3564707122696~fr.3~Bio Village~Lait demi-écrémé bio~6 x 1 L\nN~3250391318353~fr.120~Regain~Boisson soja nature bio~1 L\nN~3250392540722~fr.64~Regain~Boisson amande légère bio~1 L\nN~3229820797915~fr.73~Bjorg~Boisson cajou sans sucres~1 L\nA~3596710307562~fr.83~Auchan~Boisson soja chocolat bio~1 L\nN~3770008615021~fr.32~Poulehouse~Œufs~x6\nA~3596710479375~fr.31~Auchan~Œufs plein air~x6\nN~3273051220148~fr.28~Cocorette~Œufs blancs plein air~x6\n#Beurre et crème\nN~3228021990095~fr.40~Président~Beurre La Motte demi-sel~250 g\nA~3596710486755~fr.77~Auchan~Beurre doux~250 g\nN~3451790256110~fr.144~Elle & Vire~Crème fleurette légère~33 cl\nL~3564700358283~fr.27~Delisse~Crème liquide~2 x 25 cl\nA~3596710179091~fr.113~Auchan~Crème légère épaisse~50 cl\nN~3155250362655~fr.24~Bridélice~Crème légère fouettée~500 g\nD~20492977~fr.32~Saveurs de nos régions~Crème fraîche d'Isigny~40 cl\nN~8719200031449~fr.37~Fruit d'Or~Margarine Oméga 3 doux~450 g\n#Fromages\nN~3523230028431~fr.147~Soignon~Bûche Sainte-Maure~200 g\nN~7622210590473~en.80~Philadelphia~Fromage à tartiner nature~300 g\nN~3222110024029~fr.94~Saint Agur~Crème de Saint Agur~250 g\nN~3285810043103~fr.62~Le Francomtois~Cancoillotte nature~250 g\nN~3272320012231~en.54~Milleret~L'Ortolan familial~330 g\nL~3564700438268~fr.19~Marque Repère~Fromage ail et fines herbes~150 g\nF~3248650015327~fr.49~Monoprix~Fromage blanc 0 %~1 kg\nN~3228021950129~fr.61~Président~Pointe de brie~200 g\nN~3228021170077~fr.92~Président~Camembert~\nL~3450970024686~fr.46~Eco+~Emmental râpé~200 g\nD~20024796~fr.54~Chêne d'Argent~Bleu doux et crémeux~250 g\nL~3564700340738~fr.45~Marque Repère~Petit brie~500 g\nF~3263856417614~fr.13~Franprix~Burrata bio~125 g\nL~356470712950302~fr.3~Bio Village~Emmental râpé bio~\nN~3426323940002~fr.19~Le Petit Versaillais~Faisselle~500 g\n#Yaourts et desserts\nN~3033490004521~fr.111~Danone~Yaourts nature~4 x 125 g\nN~5201037711234~fr.47~Delta~Yaourt grec~1 kg\nN~3033491482892~fr.104~Danone~HiPRO citron~2 x 160 g\nD~4056489010647~fr.29~Envia~Yaourts bio au lait entier~1,5 kg\nN~3033491579769~fr.32~Danone~Velouté fruits rouges~8 x 125 g\nN~3033491214509~fr.88~Danone~Actimel original 0 %~8 x 100 g\nN~3033490145026~fr.33~Danone~Danacol à boire~400 g\nN~3033491454080~fr.134~Danone~Skyr nature, grand pot~480 g\nN~3033491270864~fr.116~Danone~Skyr nature~2 x 140 g\nN~3329770071391~fr.23~Yoplait~Petits Filous fruités~600 g\nN~3329770051065~fr.69~Yoplait~Petit Yoplait~720 g\nN~3033491432736~fr.43~Danone~Danette chocolat noir extra~4 x 125 g\nD~20457648~fr.33~Milbona~Bifidus saveur vanille~12 x 125 g\nA~3596710467396~fr.50~Auchan~Yaourt grec nature~1 kg\nN~3608580796312~fr.74~Andros~Compote pêche en morceaux~4 x 100 g\nD~4056489027768~fr.93~Freshona~Compote de pommes allégée~710 g\nN~3021760291047~fr.121~Materne~Compote pomme pruneau~4 x 100 g\n#Plats et pâtes\nN~4002084344922~fr.50~Delamama~Pizza bolo di mozza~470 g\nN~3242273202058~fr.21~Sodebo~Pizza L'Ovale chorizo poivrons~200 g\nL~3564700038291~fr.53~Turini~Pizza 4 fromages~450 g\nF~3222477301894~fr.12~Casino Bio~Pizza margherita~\nN~3242273201051~fr.50~Sodebo~Pizza L'Ovale jambon champignons~200 g\nA~3596710459551~fr.94~Auchan~Pizza jambon champignons~450 g\nN~3242272502050~fr.11~Sodebo~La Pizz jambon champignons~470 g\nL~3564700884638~fr.33~Marque Repère~Calzone jambon fromage~380 g\nN~3154230600183~fr.131~Herta~Pâte feuilletée Tarte en Or~230 g\nF~3222476297358~fr.23~Casino~Pâte sablée au beurre~230 g\nN~3240931533841~fr.81~Lustucru~Ravioli bœuf bolognaise~300 g\nN~3240931542966~fr.20~Lustucru~Tortellini à poêler lardons chèvre~300 g\nN~3240930613001~fr.116~Lustucru~Tortellini bœuf~300 g\nN~3240931531076~fr.11~Lustucru~Gnocchis à poêler~500 g\nN~8001665706636~fr.69~Giovanni Rana~Gnocchis à poêler épinards~270 g\nL~356470716886101~fr.3~Bio Village~Gnocchis à poêler bio~\nN~3240930021592~fr.49~Lustucru~Tagliatelles au basilic~300 g\nN~3240931544885~fr.15~Lustucru~Box serpentini extra fromage~360 g\n#Apéro et salades\nN~3083681019308~fr.50~Bonduelle~Taboulé oriental~180 g\nA~3596710467792~fr.112~Auchan~Guacamole~200 g\nN~3083680588324~fr.87~Bonduelle~Salade de betteraves à la moutarde~300 g\nL~3564700330791~fr.64~Marque Repère~Carottes râpées~300 g\nN~3292070008476~fr.24~L'Atelier Blini~Houmous aux poivrons~175 g\nN~3524130005614~fr.16~Croc'frais~Olives à la méditerranéenne~200 g\nN~3083681149975~fr.56~Bonduelle~Concombre fromage blanc~320 g\nN~3083681178692~fr.24~Cassegrain~Lentilles, butternut et haricots~250 g\nN~3700009278468~fr.49~Mix Buffet~Bol saumon fumé tzatziki~250 g\nA~3596710446957~fr.41~Auchan~Coleslaw~300 g\n#Salades et herbes\nL~3564700179390~fr.33~Notre Jardin~Salade Mêlée gourmande~200 g\n#Pain\nN~3228857001194~fr.1141~Harrys~Beau & Bon céréales et graines~320 g\nN~3228857001101~fr.135~Harrys~Beau & Bon blé complet~320 g\nN~3228857000883~fr.119~Harrys~Pain de mie extra moelleux~500 g\nN~3228850006035~fr.177~Harrys~Pain de mie longue conservation~250 g\nA~3596710497720~fr.56~Auchan~Pain de mie complet grandes tranches~825 g\nN~3029330068532~fr.52~Jacquet~Pavé aux graines~350 g\nL~3564700638415~fr.25~Marque Repère~Pain de mie grandes tranches~500 g\nF~3222477239265~fr.10~Casino~Pain de mie aux graines~\nL~3564700019337~fr.24~Marque Repère~Pain de mie extra moelleux~280 g\nN~7300400481632~fr.43~Wasa~Pain croustillant muesli~220 g\nN~8410076472946~fr.84~Old El Paso~Tortillas de blé x8~326 g\n#Viennoiserie\nA~3596710526123~fr.46~Auchan~Briochettes aux pépites de chocolat~500 g\nN~3760049797589~fr.51~La Boulangère~Briochettes bio pépites de chocolat~240 g\nN~3228850002105~fr.7~Harrys~Brioche tranchée au lait~400 g\nN~3228857001309~fr.47~Harrys~Brioche tressée choco~500 g\nN~3228857000692~fr.39~Harrys~Brioche tressée tranchée~450 g\nF~3263858067817~fr.13~Franprix~Brioche tranchée bio~400 g\nN~5410126832051~fr.152~Lotus~Gaufres de Liège~315 g\nN~3660140929257~fr.108~Brossard~Savane Pocket Barr' x7~189 g\nA~3596710446520~fr.87~Auchan~Tourteau fromager~250 g\nN~3660140823951~fr.128~Brossard~Savane Pocket chocolat x7~189 g\n#Pâtes, riz et céréales\nN~8008343200660~it.131~Rummo~Penne rigate~500 g\nN~3478820043625~fr.88~Jardin Bio~Spaghetti quinoa tomate~500 g\nN~8008343200851~en.57~Rummo~Farfalle~500 g\nN~3229820765365~fr.64~Tanoshi~Ramen saveur bœuf~360 g\nN~8000139910142~fr.61~Garofalo~Spaghetti n°9~500 g\nL~3564700282717~fr.22~Turini~Tagliatelles~500 g\nN~3661945390037~fr.37~Korean Food Style~Nouilles udon bœuf~173 g\nA~3596710460557~fr.80~Auchan~Tagliatelles aux œufs frais~300 g\nN~8714100719794~fr.51~Knorr~Pasta Pot bolognaise~68 g\nF~3263850562211~fr.14~Franprix~Spaghetti bio~\n#Légumes secs\nA~3596710356737~fr.69~Auchan~Lentilles cuisinées~130 g\nN~3273120027517~fr.40~Happy Bio~Lentilles vertes bio~500 g\nF~3263851869517~fr.13~Franprix~Haricots rouges cuits~250 g\n#Conserves\nN~8712566246526~fr.165~Maille~Cornichons extra-fins~380 g\nL~3564700008867~fr.41~Notre Jardin~Haricots verts extra-fins~345 g\nA~3596710748563~fr.70~Auchan~Olives vertes entières~400 g\nN~3076820005188~fr.33~Crespo~Olives vertes dénoyautées~160 g\nN~3760020509378~fr.22~Jardin Bio~Macédoine~660 g\nN~3017800075838~fr.47~d'aucy~Carottes en rondelles~240 g\nN~3083680004794~fr.44~Bonduelle~Salsifis~250 g\nN~3017800069530~fr.37~d'aucy~Carottes extra-fines~3 x 130 g\nN~3456300000917~fr.23~Jardin Bio~Tomates séchées~130 g\nN~3083680886727~fr.16~Bonduelle~Pousses de haricots mungo~600 g\nN~3263670000801~fr.29~Connétable~Sardines huile d'olive et algues~135 g\nN~3474608440105~fr.4~Parallèles~Petites sardines fumées de Riga~160 g\nA~3596710341078~fr.41~Auchan~Sardines à l'ancienne, huile d'olive~115 g\nN~3474608764157~fr.16~Parallèles~Saumon à l'huile d'olive~190 g\nL~3564700304891~fr.42~Marque Repère~Sardines à l'huile de tournesol~95 g\nL~3564707102322~fr.27~Bio Village~Velouté de légumes~470 g\nN~8717163793633~fr.111~Knorr~Soupe patate douce carottes~45 cl\nN~3274930002213~fr.18~La Potagère~Velouté poireaux pommes de terre~1 L\nN~5410188024647~fr.74~Alvalle~Gazpacho l'original~50 cl\n#Sauces et condiments\nN~8076809513722~fr.1061~Barilla~Sauce tomate Basilico~400 g\nN~8710522922019~en.126~Amora~Ketchup 5 ingrédients~468 g\nN~3038359004544~fr.192~Panzani~Concentré de tomate cuisiné~180 g\nN~8076809570596~fr.110~Barilla~Sauce tomates cuisinées~400 g\nA~3596710484645~fr.53~Auchan~Sauce tomate olives~420 g\nF~3263851445414~fr.21~Franprix~Sauce napolitaine~420 g\nN~3011360030498~fr.157~Lesieur~Mayonnaise classique~175 g\nN~8718114734484~en.117~Maille~Mayonnaise~320 g\nN~8715700110189~fr.88~Heinz~Tomato ketchup~650 g\nN~8711200465927~fr.24~Amora~Ketchup bio~330 g\nN~8711200564798~fr.90~Maille~Moutarde L'Originale~155 g\nL~3564700010556~fr.17~Marque Repère~Moutarde~280 g\nN~3230140004423~fr.16~Edmond Fallot~Moutarde au basilic~100 g\nN~3038354199603~fr.303~Panzani~Pesto basilic~200 g\nN~8001060033016~fr.16~Saclà~Pesto rosso~\nN~4002359006401~fr.35~Suzi Wan~Sauce soja~14 cl\nN~4002359654749~fr.42~Suzi Wan~Sauce soja sucrée~30 cl\n#Huiles et vinaigres\nN~8002470023727~fr.85~Carapelli~Huile d'olive bio~75 cl\nN~3178050027388~fr.31~Puget~Huile d'olive Verte Puissante~75 cl\nN~3265475436007~fr.26~Puget~Huile d'olive bio~25 cl\nF~3263851860811~fr.24~Franprix~Huile de noix vierge~25 cl\nN~3330146300472~fr.7~À L'Olivier~Huile d'olive aromatisée~25 cl\n#Sel, épices et bouillons\nN~3166296202980~fr.13~Ducros~Poivre noir et piment~45 g\nL~3564707118156~fr.20~Bio Village~Paprika doux bio~40 g\nN~8714100781463~fr.18~Knorr~Goutte de bouillon~15 cl\n#Apéritif\nN~7610058214729~fr.92~Kambly~Ficelles chèvre poivre~100 g\nN~3456300004311~fr.84~Jardin Bio~Chips de lentilles~50 g\nN~3497917004226~fr.24~Brets~Chips tajine au poulet~125 g\nN~3760020508036~fr.33~Jardin Bio~Tortillas nature~125 g\nN~8710412002180~fr.173~Delacre~Canasta saveur gouda~75 g\nA~3596710470556~fr.74~Auchan~Chips à la crevette~100 g\nN~8410076482556~en.40~Old El Paso~Tortilla chips paprika~185 g\nL~3564700789025~fr.37~Marque Repère~Tuiles goût poulet braisé~170 g\nN~3168930168133~fr.40~Lay's~Chips recette paysanne~155 g\nN~7610058207714~fr.167~Kambly~Ficelles olives~100 g\nN~3185610035400~fr.60~Boehli~Assortiment cocktail~300 g\nN~7610058207752~fr.143~Kambly~Ficelles tomates~100 g\nF~3263851168719~fr.24~Franprix~Crackers chia avoine bio~150 g\nD~4056489113645~fr.48~Snack Day~Flips cacahuètes~200 g\n#Petit déjeuner\nN~3421557501869~fr.48~Terres et Céréales~Crok' fondant tout choco~375 g\nN~3273120027135~fr.30~Happy Bio~Muesli aux fruits~375 g\nA~3596710475506~fr.26~Auchan~Corn flakes~500 g\nN~7613036669146~fr.516~Nestlé~Chocapic bio~375 g\nN~7613287514325~fr.228~Nestlé~Fitness original~475 g\nN~3421557910067~fr.65~Terres et Céréales~Flakes d'épeautre~250 g\nN~4800361291446~fr.21~Nestlé~Céréales Milo~330 g\nN~5010029219241~en.115~Weetabix~Crispy Minis choco~600 g\nL~3564700849583~fr.22~Marque Repère~Corn flakes~500 g\nN~8000070032866~fr.16~Lavazza~Café Il Mattino~4 x 250 g\nN~7610900227990~fr.49~Emmi~Macchiato à boire~23 cl\nA~3245678172070~fr.16~Auchan~Café soluble~\nL~3564706517523~fr.12~Marque Repère~Capsules de café équilibre x30~165 g\nL~3564700702055~fr.9~Marque Repère~Dosettes café arabica x18~125 g\nN~7613033162220~fr.383~Dolce Gusto~Capsules Nesquik x16~256 g\nF~3222474182748~fr.13~Casino Bio~Café pur arabica~125 g\nA~3245678152430~fr.20~Auchan~Capsules thé menthe x10~73 g\nN~8720608002849~fr.39~Lipton~Infusion à froid pêche framboise~x15\nN~3608580758686~fr.79~Bonne Maman~Confiture de fraises~320 g\nN~3330720258083~fr.41~Lucien Georgelin~Confiture orange citron pamplemousse~320 g\nA~3596710475575~fr.59~Auchan~Confiture de rhubarbe~360 g\nF~3263851925510~fr.17~Franprix~Confiture de framboises~370 g\nN~3329757003926~fr.43~Pure Via~Confiture de fraises allégée~300 g\nD~4056489955184~fr.33~Maribel~Confiture d'abricots allégée~420 g\nN~59032823~fr.300~Nutella~Pâte à tartiner~630 g\nN~3770012968250~fr.17~Et Toc !~Pâte à tartiner noisette~220 g\nN~3770012968366~fr.15~Et Toc !~Pâte à tartiner noisette cacao~220 g\nN~3034470000281~fr.32~Banania~Chocolat en poudre original~250 g\nN~9556001004673~fr.6~Nestlé~Milo en poudre~1 kg\n#Pâtisserie\nL~3564700748435~fr.88~Marque Repère~Cacao non sucré~250 g\nN~3179142720200~fr.54~Vahiné~Arôme vanille Bourbon~50 ml\nN~3760130560498~fr.26~Mon Fournil~Farine de blé T65~1 kg\nN~3770014111470~fr.8~Transition~Farine de blé~1 kg\nF~3222477279070~fr.8~Casino Bio~Farine de blé bio~\nN~3220034050001~fr.22~Saint Louis~Sucre en morceaux~1 kg\nF~3263850018411~fr.14~Franprix~Sucre en poudre~750 g\nN~3220034350002~fr.9~Saint Louis~Petits morceaux blonds pure canne~1 kg\n#Biscuits et gâteaux\nN~8076809573252~fr.243~Mulino Bianco~Baiocchi noisette cacao~260 g\nN~7622210449313~fr.69~Prince~Biscuits fourrés chocolat~293 g\nN~5410126004021~fr.144~Lotus~Dinosaurus chocolat~225 g\nN~3700211234221~en.36~Gerblé~Biscuits chocolat sans gluten~150 g\nN~3178530421064~fr.32~Bonne Maman~Tartelettes chocolat caramel~250 g\nL~3564707109888~fr.39~Bio Village~Biscuits fourrés chocolat noir~185 g\nN~7614800136024~fr.1055~Kambly~Éclats de pistaches~80 g\nN~7614800170004~fr.229~Kambly~Butterfly~100 g\nN~5000168034928~en.61~McVitie's~Hobnobs~255 g\nN~3175681081444~fr.34~Gerblé~Crousti avoine coco~200 g\nL~3564700009628~fr.15~Marque Repère~Barquettes à la fraise~120 g\nF~3263851166111~fr.25~Franprix~Biscuits muesli chia bio~180 g\n#Chocolat et confiserie\nN~5000426171518~fr.219~After Eight~Chocolats à la menthe~300 g\nN~3770024649079~fr.19~Krokola~Chocolat noir noisettes amandes~100 g\nA~3596710366255~fr.80~Auchan~Pépites de chocolat~100 g\nN~3045140105502~fr.635~Milka~Chocolat au lait~100 g\nF~3350031632181~fr.29~Monoprix~Chocolat au lait Saint-Domingue~100 g\nN~5410081201145~fr.8~Côte d'Or~Chocolat au lait noisettes~200 g\nN~80052043~en.64~Tic Tac~Menthe~18 g\nN~3116740030614~fr.32~Lutti~Scoubifizz~180 g\nN~8000500205341~fr.177~Tic Tac~Goût multifruit~54 g\nN~7613039502235~fr.20~Nestlé~Escargots chocolat au lait~362 g\nA~3596710131891~fr.26~Auchan~Oursons gélifiés~200 g\n#Eaux et sirops\nN~3274080005003~fr.1029~Cristaline~Eau de source~1,5 L\nN~3057640257773~fr.292~Volvic~Eau minérale~1,5 L\nN~3254380008430~fr.192~Cristaline~Eau pétillante~1,5 L\nN~7613036249928~fr.542~Vittel~Eau minérale~1,5 L\nN~7613036732192~fr.26~Vittel~Vittel Up pêche bio~1 L\nA~3596710437832~fr.71~Auchan~Eau pétillante citron vert~1 L\nN~3254381053835~fr.46~Cristaline~Eau pétillante citron~1,5 L\nF~3350033208346~fr.20~Monoprix~Eau minérale des Alpes~50 cl\nN~3265266075200~fr.19~Monin~Sirop d'orgeat~70 cl\n#Jus et sodas\nN~5410188011326~fr.89~Tropicana~Jus multivitamines~1,5 L\nA~3596710523085~fr.53~Auchan~Boisson coco sans sucres bio~1 L\nN~3770002316061~fr.64~Vaïvaï~Eau de coco~1 L\nN~3168930156598~fr.24~Tropicana~Jus pomme framboise~90 cl\nN~3502110004239~fr.75~Tropicana~Jus de pamplemousse rose~1 L\nF~3222475116872~fr.21~Casino~Jus clémentine raisin orange~1 L\nN~3502110009357~en.101~Pepsi~Pepsi Max~1,5 L\nN~3502110009036~fr.82~7UP~Citron citron vert~1,5 L\nF~3222475626319~fr.26~Casino~Limonade bio~1 L\nA~3596710355334~fr.86~Auchan~Soda agrumes~1,5 L\nN~5060602580213~fr.42~Punchy~Pêche, gingembre et chai~25 cl\nN~3168930170549~fr.36~Lipton~Ice Tea~1,25 L\nN~3228886043714~fr.196~Lipton~Ice Tea pêche~50 cl\nN~3502110009081~fr.91~Lipton~Ice Tea citron citron vert~1,5 L\nD~20179670~fr.44~Freeway~Thé glacé mangue~2 L\nN~3250393047855~fr.15~Cotterley~Thé infusé pêche bio~1 L\n#Bières, vins et alcools\nN~4066600611981~en.89~Paulaner~Weissbier~50 cl\nN~5410228253624~fr.25~Leffe~Blonde 0,0 %~33 cl\nN~8410569615614~es.21~Amstel~Radler~33 cl\nN~8008440212825~fr.41~Peroni~Libera~33 cl\nN~3484700003504~fr.6~Lancelot~Bière bretonne~3 x 33 cl\n#Légumes et frites\nL~3564700005668~fr.29~Marque Repère~Haricots verts très fins~1 kg\nN~3184034250888~fr.103~Paysan Breton~Poêlée celtique~1 kg\nN~3083681085150~fr.65~Bonduelle~Duo quinoa pois doux~250 g\nA~3596710457939~fr.52~Auchan~Purée de brocolis~800 g\nL~3564707086981~fr.24~Bio Village~Chou-fleur en fleurettes~600 g\nF~3263858400812~fr.13~Franprix~Petits pois bio~450 g\nL~3564700006269~fr.58~Marque Repère~Pommes rissolées~1 kg\n#Viandes et poissons\nN~4008467051074~fr.25~Costa~Crevettes du Pacifique~300 g\n#Plats\nN~3248830824510~fr.41~Marie~Couscous poulet merguez~900 g\nN~3083680956529~fr.35~Bonduelle~Galettes La Provençale~300 g\nA~3596710449477~fr.71~Auchan~Poêlée thaï au poulet~900 g\nL~3564700494998~fr.26~Marque Repère~Poêlée landaise~900 g\nN~3248833084614~fr.86~Marie~Saumon fondue de poireaux~400 g\nN~3248839630006~fr.20~Marie~Colin bisque de crevettes~400 g\nL~3564700782637~fr.18~Marque Repère~Pizza Tasty Crust saucisse~475 g\n#Glaces et desserts\nN~5060191280105~fr.48~Mr. Freeze~Big Pop~x20\nN~5000159484695~fr.85~Twix~Barres glacées~x6\nN~3274664206567~fr.43~Extrême~Cônes citron~474 g\nN~5411188123460~en.14~Alpro~Glace vanille~\nF~3350033006461~fr.12~Monoprix~Sorbet mangue~50 cl\nA~3596710470358~fr.81~Auchan~Bâtonnets caramel beurre salé~280 g\nN~8711327385603~fr.126~Carte d'Or~Glace vanille~472 g\nL~3564706764491~fr.14~Marque Repère~Mini pots cookie dough x4~288 g\n#Repas\nN~3041091339928~fr.39~Blédina~Blédine saveur biscuit~400 g\nN~7613287936950~fr.31~Nestlé~P'tit Brassé fruits rouges~360 g\nN~3250392745103~fr.22~Pommette~Bols semoule légumes verts bio~2 x 200 g\nN~3760269312722~fr.17~Good Goût~Gourdes banane~4 x 85 g\nN~7613031272990~fr.92~Nestlé~P'tit Gourmand semoule au lait~4 x 100 g\nN~7613035009011~fr.12~Nestlé~P'tit Brassé poire~4 x 100 g\nF~3222477215955~fr.11~Casino~Brassé nature bébé~4 x 100 g\n";
+const FRAIS="Pomme>Red Apple.jpg\nPoire>PearPhoto.jpg\nBanane>Banana on whitebackground.jpg\nOrange>Orange-Fruit-Pieces.jpg\nCitron>Lemon.png\nCitron vert>Lemon and lime.jpg\nKiwi>Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg\nPamplemousse>Grapefruit-Whole-&-Split.jpg\nRaisin>Table grapes on white.jpg\nFraise>Strawberry444.jpg\nFramboise>Himbeeren groß.jpg\nMyrtilles>CDC blue.jpg\nMûres>Blackberry (Rubus fruticosus).jpg\nCerise>Cherry season (48216568227).jpg\nAbricot>Apricot and cross section.jpg\nNectarine>White nectarine and cross section02 edit.jpg\nPrune>Red-Plums.jpg\nMelon>Cantaloupe Melon cross section.png\nPastèque>Sliced Watermelon.jpg\nAnanas>Ananas~May 2008-1.jpg\nMangue>Mango and cross section edit.jpg\nAvocat>Avocado with cross section edit.jpg\nGrenade>Punica granatum 3.jpg\nFigue>Fig (Ficus carica) fruit halved.jpg\nKaki>Хурма-бычьесердце (bull heart persimmons) ноябрь 2025 11.jpg\nLitchi>Lychee fruits and seed.jpg\nFruit de la passion>Passionfruit and cross section.jpg\nPapaye>Papaya - longitudinal section close-up view.jpg\nNoix de coco>Coconut on white background.jpg\nRhubarbe>CSA-Rhubarb.jpg\nPomme de terre>Potato and cross section.jpg\nPatate douce>Ipomoea batatas - Tubers.jpg\nCarotte>CarrotDiversityLg.jpg\nOignon jaune>Onions.jpg\nOignon rouge>Red Onion on White.JPG\nOignon nouveau>CSA-Red-Spring-Onions.jpg\nÉchalote>Shallots-Whole.jpg\nGingembre>Ginger 2.jpg\nTomate>Bright red tomato and cross section02.jpg\nTomates cerises>Tomates cerises Luc Viatour.jpg\nCourgette>Courgette.jpg\nAubergine>Aubergine.jpg\nPoivron>Red capsicum and cross section.jpg\nConcombre>Cucumber BNC.jpg\nChampignons de Paris>Baby-Port-Mushrooms.jpg\nBrocoli>Broccoli and cross section edit.jpg\nChou-fleur>Cauliflower 2.jpg\nChou>Brassica oleracea var. capitata (4170722993).jpg\nChou de Bruxelles>Brussels sprouts on white background 5849.jpg\nPoireau>Leek on a white background.png\nButternut>Liat Portal for Foodie Disorder - Butternut Squash.jpg\nÉpinard>Liat Portal for Foodie Disorder - Fresh spinach leaves.jpg\nBetterave>20211014-betteraves-rapides.jpg\nCéleri branche>Celery.jpg\nFenouil>Fennel bulb.jpg\nRadis>Rabanete.jpg\nAsperge>Asparagus-Bundle.jpg\nPetits pois>Pisum sativum Kelvedon Wonder (garden pea), harvested pods (SaatPilot).jpg\nLaitue>Lettuce Mini Heads (7331119710).jpg\nMenthe>CSA-Chocolate-Mint.jpg\n";
+const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const CLE='nos-courses';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+
+// liste : {nom:{q:quantité,f:fait}} ; semaine : 7 recettes ou null ; mes : recettes perso ; perso : produits ajoutés
+let E={liste:{},semaine:Array(7).fill(null),mes:[],perso:[],mag:'Tous',vus:{}};
+try{E=Object.assign(E,JSON.parse(localStorage.getItem(CLE)))}catch(e){}
+let onglet='catalogue', rayon='De saison', cherche='';
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
+
+const RAYON={}; for(const r in CATALOGUE)for(const s in CATALOGUE[r])CATALOGUE[r][s].split('|').forEach(p=>RAYON[p]??=r);
+const TOUS=Object.keys(RAYON);
+// Produits de marque : m=enseigne (N = grande marque), photo Open Food Facts
+const MARQUES={}; const PAR_SOUS={};
+{let s='';for(const l of BRUT.trim().split('\n')){if(l[0]==='#'){s=l.slice(1);PAR_SOUS[s]=[];continue}
+  const [m,c,v,b,n,q]=l.split('~'), cle=`${b} ${n}${q?' '+q:''}`, d=c.length>8?`${c.slice(0,3)}/${c.slice(3,6)}/${c.slice(6,9)}/${c.slice(9)}`:c;
+  MARQUES[cle]={m,b,n,q,c,img:`https://images.openfoodfacts.org/images/products/${d}/front_${v}.200.jpg`};PAR_SOUS[s].push(cle);
+  for(const r in CATALOGUE)if(CATALOGUE[r][s])RAYON[cle]=r}}
+const PHOTOS={}; for(const l of FRAIS.trim().split('\n')){const k=l.indexOf('>');PHOTOS[l.slice(0,k)]=l.slice(k+1)}
+const image=n=>MARQUES[n]?.img||(PHOTOS[n]?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(PHOTOS[n])}?width=250`:'');
+const MAGASINS={Tous:'',Leclerc:'L',Franprix:'F',Auchan:'A',Lidl:'D',Picard:'P',G20:'-',Primaprix:'-'};
+const visible=n=>{const k=MAGASINS[E.mag]??'',m=MARQUES[n].m;return !k||m===k||(m==='N'&&k!=='P')};
+// ---- Mise à jour automatique : Open Food Facts, au plus une fois par semaine et par rayon ----
+const SEMAINE=7*864e5, CLE_MAJ=CLE+'-maj';
+let MAJ={}; try{MAJ=JSON.parse(localStorage.getItem(CLE_MAJ))||{}}catch(e){}
+const enCours={}, echec={};
+const PICARD=['Apéritif et entrées','Plats cuisinés','Pizzas et tartes','Viandes et volailles','Poissons et fruits de mer','Légumes et fruits','Desserts et pâtisserie','Glaces et sorbets','Autres produits'];
+const FAMILLES=[[7,/ice-cream|sorbet|frozen-dessert/],[6,/dessert|cakes|pastries|viennoiserie|sweet-pies|crumble/],[2,/pizza|quiche|pies|tarts|doughs/],[0,/appetizer|starter|gyoza|dumpling|spring-roll|samosa|soup|dim-sum/],[1,/meals|dishes/],[4,/fish|seafood|shrimp/],[3,/meat|poultr|chicken|beef/],[5,/vegetable|fruit|potato|fries|herbs/]];
+const TAGS={'Fruits secs':'nuts dried-fruits','Volaille':'poultries','Charcuterie':'hams sausages','Poisson et fruits de mer':'smoked-salmons surimi','Végétarien':'meat-alternatives','Lait et œufs':'milks plant-based-milk-alternatives eggs','Beurre et crème':'butters creams','Fromages':'cheeses','Yaourts et desserts':'yogurts dairy-desserts','Plats et pâtes':'pizzas stuffed-pastas fresh-meals','Apéro et salades':'hummus olives prepared-salads','Pain':'sliced-breads flatbreads','Viennoiserie':'brioches cakes','Pâtes, riz et céréales':'pastas rices','Légumes secs':'pulses','Conserves':'canned-vegetables canned-fishes soups','Sauces et condiments':'tomato-sauces mayonnaises mustards','Huiles et vinaigres':'vegetable-oils vinegars','Sel, épices et bouillons':'spices','Apéritif':'crisps appetizers','Petit déjeuner':'breakfast-cereals coffees teas jams','Pâtisserie':'flours sugars','Biscuits et gâteaux':'biscuits','Chocolat et confiserie':'chocolates candies','Eaux et sirops':'waters syrups','Jus et sodas':'fruit-juices sodas iced-teas','Bières, vins et alcools':'beers','Légumes et frites':'frozen-vegetables frozen-fried-potatoes','Plats':'frozen-ready-made-meals','Glaces et desserts':'ice-creams-and-sorbets','Repas':'baby-foods'};
+const ENSEIGNES=[['P',/picard/],['L',/marque repere|leclerc|delisse|turini|notre jardin|tablier blanc|epi d or|eco |bio village|saint azay|pom lisse/],['A',/auchan/],['D',/lidl|milbona|combino|solevita|lupilu|crownfield|freeway|vitasia|favorina|fin carre|bellarom|envia|chene d argent|alesto|freshona|maribel|snack day/],['F',/franprix|leader price|casino|monoprix/],['X',/carrefour|^u |systeme u|u bio|magasins u|intermarche|paturages|chabrior|paquito|monique ranou|st eloi|saint eloi|itineraire des saveurs|bouton d or|netto|aldi|cora |top budget|tesco|asda|jaouda|belle france|reflets de france|classic |spar |delhaize|migros|coop |grafschafter|pommette|regain|cotterley/]];
+const enseigne=b=>{const t=plat(b).replace(/[^a-z0-9]+/g,' ')+' ';for(const [k,x] of ENSEIGNES)if(x.test(t))return k;return t.trim()?'N':'X'};
+const adresse=(c,v)=>`https://images.openfoodfacts.org/images/products/${c.length>8?`${c.slice(0,3)}/${c.slice(3,6)}/${c.slice(6,9)}/${c.slice(9)}`:c}/front_${v}.200.jpg`;
+const CODES=new Set(Object.values(MARQUES).map(m=>m.c));
+// x = [code, version photo, marque, nom, quantité, enseigne]
+function inscrire(x,sous,ray){
+  const [c,v,b,n,q,m,ok=1]=x; if(CODES.has(c))return;
+  const cle=[b,n,q].filter(Boolean).join(' '); if(MARQUES[cle])return;
+  CODES.add(c); MARQUES[cle]={m,b,n,q,c,v,img:ok?adresse(c,v):''}; RAYON[cle]=ray; (PAR_SOUS[sous]??=[]).push(cle);
+}
+const charger=ray=>{for(const [sous,l] of Object.entries(MAJ[ray]?.l||{}))l.forEach(x=>inscrire(x,sous,ray))};
+Object.keys(MAJ).forEach(charger);
+for(const n in E.vus)if(!MARQUES[n]){const [c,v,ray]=E.vus[n];MARQUES[n]={m:'N',b:'',n,q:'',c,v,img:adresse(c,v)};RAYON[n]=ray}
+async function interroger(q,taille,page=1,tri='-unique_scans_n'){
+  const u=new URL('https://search.openfoodfacts.org/search');
+  for(const [k,v] of Object.entries({q,page,page_size:taille,langs:'fr',sort_by:tri,fields:'code,product_name,brands,quantity,image_front_small_url,categories,last_modified_t'}))u.searchParams.set(k,v);
+  const r=await fetch(u); if(!r.ok)throw Error(r.status); return (await r.json()).hits||[];
+}
+// Garde seulement les photos à bord blanc, comme sur un catalogue.
+const fondBlanc=src=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onerror=()=>ok(0);i.onload=()=>{try{
+  const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,40,40);
+  const d=x.getImageData(0,0,40,40).data;let b=0;for(let k=0;k<40;k++)for(const [a,e] of [[k,0],[k,39],[0,k],[39,k]]){const p=(e*40+a)*4;if(Math.min(d[p],d[p+1],d[p+2])>228)b++}ok(b/160)}catch(e){ok(0)}};i.src=src});
+async function trier(hits,max){
+  const l=[], vus=new Set();
+  for(const h of hits){
+    const v=/\/front_([a-z]{2}\.\d+)\.200\.jpg$/.exec(h.image_front_small_url||''); let n=(h.product_name||'').replace(/\s+/g,' ').trim();
+    if(!v||!n||n.length>70||!/^\d{8,14}$/.test(h.code)||!/^[\x20-\u017f’]+$/.test(n)||/[äößñøå]| und | mit | with | the /i.test(n)||vus.has(h.code))continue;
+    vus.add(h.code);
+    let b=[].concat(h.brands||[]).map(x=>String(x).replace(/^xx:/,'').replace(/-/g,' ')); const m=enseigne(b.join(' ')); if(m==='X')continue;
+    b=m==='P'?'Picard':b[0].slice(0,24); b=b[0].toUpperCase()+b.slice(1);
+    if(plat(n).startsWith(plat(b)+' '))n=n.slice(b.length+1).trim();
+    n=n.replace(/\s*surgelée?s?\.?$/i,''); if(n===n.toUpperCase())n=n.toLowerCase(); if(!n)continue; n=n[0].toUpperCase()+n.slice(1);
+    l.push({x:[h.code,v[1],b,n,(h.quantity||'').replace(/\s*(e|℮)$/,'').replace(/(\d)(g|kg|ml|cl|l)\b/i,'$1 $2').slice(0,16),m],h});
+  }
+  const bons=[];
+  for(let i=0;i<l.length&&bons.length<max;i+=10){const p=l.slice(i,i+10), t=await Promise.all(p.map(y=>fondBlanc(y.h.image_front_small_url)));p.forEach((y,k)=>{if(t[k]>.5&&bons.length<max)bons.push(y)})}
+  return bons;
+}
+// Picard : MAJ.Picard = {t: dernière vérification, s: dernière modification connue, plein: dernière lecture complète, l: {section: [[code, photo, marque, nom, quantité, 'P', photo propre ?]]}}
+const FRAICHEUR=10*6e4;
+function lirePicard(h){
+  let n=(h.product_name||'').replace(/\s+/g,' ').replace(/[<>]/g,'').trim(); const b=[].concat(h.brands||[]).join(' ').replace(/xx:/g,' ');
+  if(!n||!/^\d{8,14}$/.test(h.code)||!(enseigne(b)==='P'||h.code.startsWith('3270160')))return null;
+  n=n.replace(/^picard\s+/i,'').replace(/\s*surgelée?s?\.?$/i,'').slice(0,80); if(!n)return null; if(n===n.toUpperCase())n=n.toLowerCase(); n=n[0].toUpperCase()+n.slice(1);
+  const c=(h.categories||[]).join(' '), f=FAMILLES.find(([,x])=>x.test(c)), v=/\/front_([a-z]{2}\.\d+)\.200\.jpg$/.exec(h.image_front_small_url||'');
+  return [PICARD[f?f[0]:8],[h.code,v?v[1]:'','Picard',n,(h.quantity||'').replace(/\s*(e|℮)$/,'').replace(/(\d)(g|kg|ml|cl|l)\b/i,'$1 $2').slice(0,16),'P',0]];
+}
+function remonterPicard(){
+  for(const s of PICARD){(PAR_SOUS[s]||[]).forEach(n=>{CODES.delete(MARQUES[n].c);delete MARQUES[n]});delete PAR_SOUS[s]}
+  charger('Picard');
+  for(const n in E.vus)if(!MARQUES[n]){const [c,v,ray]=E.vus[n];MARQUES[n]={m:'N',b:'',n,q:'',c,v,img:adresse(c,v)};RAYON[n]=ray}
+}
+function montrerPicard(){if(onglet==='catalogue'&&rayon==='Picard'&&!cherche.trim())$('#produits').innerHTML=produits()}
+async function actualiserPicard(force){
+  if(enCours.Picard||(!force&&Date.now()-(MAJ.Picard?.t||0)<FRAICHEUR))return;
+  enCours.Picard=1; echec.Picard=0; montrerPicard();
+  const avant=MAJ.Picard, complet=!avant||Date.now()-avant.plein>SEMAINE, connus={};
+  if(avant)for(const [s,l] of Object.entries(avant.l))for(const x of l)connus[x[0]]=[s,x];
+  try{
+    const lus={}; let max=avant?.s||0;
+    for(let p=1;p<=30;p++){
+      const h=await interroger('stores:picard AND countries:"en:france"',100,p,'-last_modified_t');
+      for(const x of h){max=Math.max(max,x.last_modified_t||0);if(complet||x.last_modified_t>avant.s){const y=lirePicard(x);lus[x.code]=y}}
+      if(h.length<100||(!complet&&h.at(-1).last_modified_t<=avant.s))break;
+    }
+    if(complet&&!Object.values(lus).some(Boolean))throw Error('vide');
+    const tous=complet?lus:{...connus,...lus}, aVoir=[];
+    for(const c in tous){const y=tous[c];if(!y||!y[1][1]||connus[c]===y)continue;if(connus[c]?.[1][1]===y[1][1])y[1][6]=connus[c][1][6];else aVoir.push(y[1])}
+    const noter=()=>{const l={};for(const y of Object.values(tous))if(y)(l[y[0]]??=[]).push(y[1]);for(const s in l)l[s].sort((a,b)=>a[3].localeCompare(b[3],'fr'));
+      MAJ.Picard={t:Date.now(),s:max,plein:complet?Date.now():avant.plein,l};remonterPicard();montrerPicard()};
+    if(!avant)noter();
+    for(let i=0;i<aVoir.length;i+=12)await Promise.all(aVoir.slice(i,i+12).map(async x=>{x[6]=await fondBlanc(adresse(x[0],x[1]))>.5?1:0}));
+    enCours.Picard=0; if(complet||Object.keys(lus).length)noter(); else MAJ.Picard.t=Date.now();
+    try{localStorage.setItem(CLE_MAJ,JSON.stringify(MAJ))}catch(e){}
+  }catch(e){echec.Picard=1}
+  enCours.Picard=0; montrerPicard();
+}
+async function actualiser(ray,force){
+  if(ray==='Picard')return actualiserPicard(force);
+  if(enCours[ray]||(!force&&(echec[ray]||Date.now()-(MAJ[ray]?.t||0)<SEMAINE)))return;
+  const FR='countries:"en:france"', l={};
+  if(!Object.keys(CATALOGUE[ray]||{}).some(s=>TAGS[s]))return;
+  enCours[ray]=1; echec[ray]=0;
+  try{
+    for(const s of Object.keys(CATALOGUE[ray]))for(const t of (TAGS[s]||'').split(' ').filter(Boolean)){
+      const h=(await interroger(`categories:"en:${t}" AND ${FR} AND stores:(leclerc OR auchan OR franprix OR lidl OR monoprix OR carrefour)`,40)).filter(x=>!CODES.has(x.code));
+      (l[s]??=[]).push(...(await trier(h,4)).map(y=>y.x));
+    }
+    MAJ[ray]={t:Date.now(),l}; try{localStorage.setItem(CLE_MAJ,JSON.stringify(MAJ))}catch(e){}
+    charger(ray);
+  }catch(e){echec[ray]=1}
+  enCours[ray]=0;
+  if(onglet==='catalogue'&&rayon===ray&&!cherche.trim())$('#produits').innerHTML=produits();
+}
+const etatMaj=ray=>{const t=MAJ[ray]?.t, quand=ray==='Picard'?{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'long'};return `<p class="doux" style="margin-top:14px" role="status">${enCours[ray]?'Mise à jour en cours…':echec[ray]?'Mise à jour impossible pour le moment.':t?'Mis à jour le '+new Date(t).toLocaleString('fr-FR',quand)+'.':''}${!enCours[ray]&&(t||echec[ray])?' <button class="lien" data-a="maj">Actualiser</button>':''}</p>`};
+
+const M=new Date().getMonth()+1;
+const saison=(id,m=M)=>{const[,,a,b]=P[id];return a<=b?m>=a&&m<=b:m>=a||m<=b};
+const PAR_NOM={}; for(const id in P)PAR_NOM[P[id][0]]=id;
+const deSaison=r=>r.i.every(n=>!PAR_NOM[n]||saison(PAR_NOM[n]));
+const recettes=()=>[...E.mes,...RECETTES.filter(deSaison)];
+const trouver=n=>E.mes.find(r=>r.n===n)||RECETTES.find(r=>r.n===n);
+
+const pas=n=>E.liste[n]?`<div class="pas"><button data-m="${esc(n)}" aria-label="Moins de ${esc(n)}">−</button><b>${E.liste[n].q}</b><button data-u="${esc(n)}" aria-label="Plus de ${esc(n)}">+</button></div>`:'<span class="plus"></span>';
+const fiche=(c,n,h)=>`<div class="${c}${E.liste[n]?' on':''}" data-f="${esc(n)}"><button class="corps" data-p="${esc(n)}">${h}</button>${pas(n)}</div>`;
+const mot=n=>fiche('mot',n,`<span>${esc(n)}</span>`);
+const dessin=id=>{const p=P[id];return `<svg width="76" height="76" viewBox="0 0 48 48" aria-hidden="true"><path d="${p[8]}" fill="${p[9]}"/><path d="${p[4]}" fill="${p[5]}"/><path d="${p[6]}" fill="${p[7]}"/></svg>`};
+const illustre=n=>!!(MARQUES[n]?.img||PHOTOS[n]||PAR_NOM[n]);
+const tuile=n=>{const m=MARQUES[n];return fiche('tuile',n,`<span class="ph">${image(n)?`<img src="${esc(image(n))}" alt="" loading="lazy">`:dessin(PAR_NOM[n])}</span>${m?`<small>${esc(m.b)}</small><span class="n">${esc(m.n)}</span><small>${esc(m.q)}</small>`:`<span class="n">${esc(n)}</span>`}`)};
+// Met à jour la fiche touchée sans recharger les photos.
+function majFiche(n){document.querySelectorAll('[data-f]').forEach(f=>{if(f.dataset.f!==n)return;f.classList.toggle('on',!!E.liste[n]);f.lastElementChild.outerHTML=pas(n)});pied()}
+const grille=l=>l.length?`<div class="grille">${l.map(tuile).join('')}</div>`:'';
+const mots=l=>l.length?`<div class="mots">${l.map(mot).join('')}</div>`:'';
+const saisonnier=t=>Object.keys(P).filter(id=>P[id][1]===t&&saison(id)).map(id=>P[id][0]);
+
+function produits(){
+  if(cherche.trim()){
+    const c=plat(cherche.trim()), tri=l=>l.filter(n=>plat(n).includes(c)).sort((a,b)=>!plat(a).startsWith(c)-!plat(b).startsWith(c));
+    const p=tri(Object.keys(MARQUES)).filter(visible), m=p.filter(illustre), g=[...tri([...new Set([...E.perso,...TOUS])]),...p.filter(n=>!illustre(n))], gi=g.filter(illustre), t=g.filter(n=>!illustre(n));
+    return (m.length+g.length?'':'<h2>Pas dans le catalogue</h2>')+'<div style="height:14px"></div>'+grille([...gi,...m])+(t.length?`<h2>Sans photo</h2>${mots(t)}`:'')
+      +(g.some(n=>plat(n)===c)?'':`<p style="margin-top:18px"><button class="sec" data-a="creer">+ Ajouter « ${esc(cherche.trim())} »</button></p>`);
+  }
+  if(rayon==='De saison')return `<h2>Fruits de saison</h2>${grille(saisonnier('f'))}<h2>Légumes de saison</h2>${grille(saisonnier('l'))}`;
+  if(rayon==='Mes ajouts')return `<h2>Mes ajouts</h2>${mots(E.perso)}`;
+  if(rayon==='Picard')return etatMaj('Picard')+PICARD.filter(s=>PAR_SOUS[s]?.length).map(s=>{const g=PAR_SOUS[s].filter(n=>MARQUES[n].img), t=PAR_SOUS[s].filter(n=>!MARQUES[n].img);return `<h2>${s}</h2>${grille(g)}${!t.length?'':`<details class="autres"><summary>${t.length} autres, sans photo propre</summary>${mots(t)}</details>`}`}).join('');
+  return etatMaj(rayon)+Object.entries(CATALOGUE[rayon]).map(([s,l])=>{
+    const g=l.split('|'), t=[...g.filter(illustre),...(PAR_SOUS[s]||[]).filter(visible)], r=g.filter(n=>!illustre(n));
+    return `<h2>${s}</h2>${grille(t)}${!r.length?'':t.length?`<details class="autres"><summary>${r.length} autres, sans marque ni photo</summary>${mots(r)}</details>`:mots(r)}`}).join('');
+}
+function vueCatalogue(){
+  const r=['De saison',...(E.perso.length?['Mes ajouts']:[]),...Object.keys(CATALOGUE),...(E.mag==='Tous'?['Picard']:[])];
+  if(E.mag==='Picard')r.splice(0,r.length,'Picard');
+  if(!r.includes(rayon))rayon=r[0];
+  actualiser(rayon);
+  const k=MAGASINS[E.mag], note=!k?'':k==='P'?'Produits Picard signalés sur Open Food Facts. Le choix peut varier selon le magasin.':k==='-'?`Pas de catalogue ${E.mag} disponible : voici les grandes marques courantes.`:`Grandes marques et produits ${E.mag}. Le rayon peut varier selon le magasin.`;
+  return `<div class="mag"><h1>Catalogue</h1><select id="mag" aria-label="Magasin">${Object.keys(MAGASINS).map(m=>`<option value="${m}" ${m===E.mag?'selected':''}>${m==='Tous'?'Tous les magasins':m}</option>`).join('')}</select></div>${note?`<p class="doux">${note}</p>`:''}
+  <div class="tete"><input id="cherche" type="search" placeholder="Chercher un produit ou une marque" aria-label="Chercher un produit ou une marque" autocomplete="off" value="${esc(cherche)}">
+  <div class="rayons">${r.map(n=>`<button data-r="${esc(n)}" aria-pressed="${n===rayon&&!cherche.trim()}">${n}</button>`).join('')}</div></div><div id="produits">${produits()}</div>
+  <p style="margin-top:28px"><button class="lien" data-a="credits">Origine des photos</button></p>`;
+}
+function vueSemaine(){
+  return `<h1>La semaine</h1><p class="doux">Note les repas, puis ajoute leurs ingrédients à la liste</p><div style="height:12px"></div>`+JOURS.map((j,k)=>{
+    const s=E.semaine[k]; if(!s)return `<div class="bloc" style="display:flex;align-items:center;justify-content:space-between"><span class="jour" style="font-size:17px;color:inherit">${j}</span><button class="sec" data-a="choisir" data-k="${k}" aria-label="Choisir un repas pour ${j}">+ Un repas</button></div>`;
+    const m=s.i.filter(n=>!E.liste[n]);
+    return `<div class="bloc"><div class="jour">${j}</div><h3>${esc(s.n)}</h3>${s.i.length?`<p class="doux">${m.length?'Il manque : '+esc(m.join(', ')):'Tout est sur la liste'}</p>`:''}
+    ${s.e.length?`<details><summary class="doux" style="padding:8px 0;cursor:pointer">Voir la recette${s.t?' ('+s.t+' min)':''}</summary><ol>${s.e.map(e=>`<li>${esc(e)}</li>`).join('')}</ol></details>`:''}
+    <div class="actions">${m.length?`<button class="pri" data-a="ingredients" data-k="${k}">Ajouter à la liste</button>`:''}<button class="sec" data-a="choisir" data-k="${k}">Changer</button><button class="lien" data-a="oter" data-k="${k}">Enlever</button></div></div>`}).join('');
+}
+function vueListe(){
+  const l=Object.keys(E.liste), f=l.filter(n=>E.liste[n].f).length;
+  const g=[...Object.keys(CATALOGUE),'Picard','Autres'].map(r=>[r,l.filter(n=>(RAYON[n]||'Autres')===r)]).filter(x=>x[1].length);
+  return `<h1>La liste</h1><p class="doux">${l.length?`${f} sur ${l.length} dans le panier`:'Elle est vide. Choisis des produits dans le catalogue.'}</p>`
+  +g.map(([r,t])=>`<h2>${r}</h2><div class="carte">${t.map(n=>`<div class="ligne"><button class="coche" data-c="${esc(n)}" aria-pressed="${!!E.liste[n].f}"><i>✓</i>${image(n)?`<img src="${esc(image(n))}" alt="" loading="lazy">`:''}<span>${MARQUES[n]?`${esc(MARQUES[n].n)}<small>${esc(MARQUES[n].b)}${MARQUES[n].q?', '+esc(MARQUES[n].q):''}</small>`:esc(n)}</span></button><div class="q"><button data-m="${esc(n)}" aria-label="Moins de ${esc(n)}">−</button><b>${E.liste[n].q}</b><button data-u="${esc(n)}" aria-label="Plus de ${esc(n)}">+</button></div></div>`).join('')}</div>`).join('')
+  +(l.length?`<p style="text-align:center;margin-top:16px">${f?'<button class="lien" data-a="retirer">Retirer les cochés</button>':''}<button class="lien" data-a="vider">Vider la liste</button></p>`:'');
+}
+function rendre(haut){
+  const defile=$('.rayons')?.scrollLeft||0;
+  $('#page').innerHTML={catalogue:vueCatalogue,semaine:vueSemaine,liste:vueListe}[onglet]();
+  if($('.rayons'))$('.rayons').scrollLeft=defile;
+  pied(); if(haut)scrollTo(0,0);
+}
+function pied(){
+  const n=Object.keys(E.liste).length;
+  $('#nav').innerHTML=[['catalogue','Catalogue'],['semaine','Semaine'],['liste',`Liste (${n})`]].map(([o,t])=>`<button data-o="${o}" ${o===onglet?'aria-current="page"':''}>${t}</button>`).join('');
+  $('#envoi').hidden=onglet!=='liste'||!n;
+}
+let minuteur; function info(t){const i=$('#info');i.textContent=t;i.hidden=false;clearTimeout(minuteur);minuteur=setTimeout(()=>i.hidden=true,2600)}
+const ajouter=l=>l.forEach(n=>E.liste[n]??={q:1});
+
+function ouvrirChoix(k){
+  $('#boite').innerHTML=`<h2>Repas de ${JOURS[k]}</h2>
+  <label for="rn">Noter un repas</label><input id="rn" maxlength="80" placeholder="Ex. : lasagnes de maman">
+  <label for="ri">Ingrédients, séparés par des virgules (facultatif)</label><textarea id="ri" maxlength="600" placeholder="Bœuf haché, lasagnes, tomates pelées"></textarea>
+  <div class="actions"><button class="pri" data-a="noter" data-k="${k}">Enregistrer</button><button class="lien" data-a="fermer">Annuler</button></div>
+  <h2 style="margin-top:22px">Ou choisir une idée</h2><div class="puces">${recettes().map(r=>`<button class="puce" data-a="prendre" data-k="${k}" data-n="${esc(r.n)}">${esc(r.n)}${r.t?` <span class="doux">${r.t} min</span>`:''}</button>`).join('')}</div>`;
+  $('#boite').showModal();
+}
+function boite(titre,texte,boutons){$('#boite').innerHTML=`<h2>${titre}</h2><p>${texte}</p><div class="actions">${boutons.map(([a,t,c])=>`<button class="${c}" data-a="${a}">${t}</button>`).join('')}</div>`;$('#boite').showModal()}
+
+// Le lien contient toute la liste (après le #) : rien n'est stocké en ligne.
+const coder=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const decoder=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+let recu=null;
+function lireLien(){
+  if(!location.hash.startsWith('#l='))return;
+  try{
+    const o=decoder(location.hash.slice(3)); recu={liste:{},semaine:Array(7).fill(null)};
+    o.l.slice(0,400).forEach(([n,q,c,v,ray])=>{n=String(n).slice(0,120); if(n&&!MARQUES[n]&&/^\d{8,14}$/.test(c)&&/^[a-z]{2}\.\d+$/.test(v)&&(ray==='Picard'||Object.hasOwn(CATALOGUE,ray))){E.vus[n]=[c,v,ray];MARQUES[n]={m:'N',b:'',n,q:'',c,v,img:adresse(c,v)};RAYON[n]=ray} if(n)recu.liste[n]={q:Math.min(99,Math.max(1,Math.round(+q)||1))}});
+    (o.s||[]).slice(0,7).forEach((n,k)=>{if(n){n=String(n).slice(0,80);recu.semaine[k]=RECETTES.find(r=>r.n===n)||{n,i:[],e:[]}}});
+  }catch(e){recu=null;info('Ce lien de liste est incomplet')}
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!recu)return;
+  onglet='liste';
+  if(Object.keys(E.liste).length)boite('Liste reçue',`${Object.keys(recu.liste).length} articles. Tu as déjà une liste sur ce téléphone.`,[['remplacer','Remplacer la mienne','pri'],['fusionner','Ajouter à la mienne','sec'],['fermer','Ignorer','lien']]);
+  else recevoir(true);
+}
+function recevoir(remplace){
+  if(remplace)E.liste=recu.liste; else for(const n in recu.liste)if(!E.liste[n]||E.liste[n].f)E.liste[n]=recu.liste[n];
+  if(recu.semaine.some(Boolean))E.semaine=remplace?recu.semaine:E.semaine.map((s,k)=>s||recu.semaine[k]);
+  recu=null; garder(); rendre(true); info('Liste reçue');
+}
+async function envoyer(){
+  const reste=Object.entries(E.liste).filter(([,v])=>!v.f);
+  if(!reste.length)return info('Tout est déjà coché');
+  const groupes=[...Object.keys(CATALOGUE),'Picard','Autres'].map(r=>[r,reste.filter(([n])=>(RAYON[n]||'Autres')===r)]).filter(g=>g[1].length);
+  const repas=E.semaine.map((s,k)=>s?`${JOURS[k]} : ${s.n}`:'').filter(Boolean);
+  const lien=location.href.split('#')[0]+'#l='+coder({l:reste.map(([n,v])=>MARQUES[n]?.v&&MARQUES[n].img?[n,v.q,MARQUES[n].c,MARQUES[n].v,RAYON[n]]:[n,v.q]),s:E.semaine.map(s=>s?s.n:0)});
+  const texte='Liste de courses\n\n'+groupes.map(([r,t])=>r+'\n'+t.map(([n,v])=>'- '+n+(v.q>1?' x'+v.q:'')).join('\n')).join('\n\n')+(repas.length?'\n\nRepas\n'+repas.join('\n'):'')+'\n\nPour cocher : '+lien;
+  try{ if(navigator.share){await navigator.share({text:texte});return;} }catch(e){ if(e.name==='AbortError')return; }
+  try{await navigator.clipboard.writeText(texte);info('Liste copiée, colle-la dans un message')}catch(e){info("L'envoi n'est pas possible ici")}
+}
+
+const ACTIONS={
+  maj(){actualiser(rayon,true);$('#produits').innerHTML=produits()},
+  credits(){$('#boite').innerHTML=`<h2>Origine des photos</h2><p>Produits : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, données sous <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">licence ODbL</a>, photos sous <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a>. Les marques appartiennent à leurs propriétaires.</p><p>Fruits et légumes : Wikimedia Commons, auteur et licence sur chaque page.</p><p>${Object.entries(PHOTOS).map(([n,f])=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</p><div class="actions"><button class="sec" data-a="fermer">Fermer</button></div>`;$('#boite').showModal()},
+  creer(){const n=cherche.trim().slice(0,80);if(!TOUS.includes(n)&&!E.perso.includes(n))E.perso.push(n);ajouter([n]);cherche='';info('Ajouté à la liste');rendre()},
+  choisir(d){ouvrirChoix(+d.k)},
+  oter(d){E.semaine[d.k]=null;rendre()},
+  ingredients(d){ajouter(E.semaine[d.k].i);info('Ingrédients ajoutés à la liste');rendre()},
+  prendre(d){E.semaine[d.k]=trouver(d.n);$('#boite').close();rendre()},
+  noter(d){const n=$('#rn').value.trim();if(!n)return $('#rn').focus();
+    const i=[...new Set($('#ri').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>TOUS.find(p=>plat(p)===plat(x))||x[0].toUpperCase()+x.slice(1)))];
+    const r={n,i,e:[]};E.mes=[r,...E.mes.filter(x=>x.n!==n)];E.semaine[d.k]=r;$('#boite').close();rendre()},
+  fermer(){recu=null;$('#boite').close()},
+  retirer(){for(const n in E.liste)if(E.liste[n].f)delete E.liste[n];rendre()},
+  vider(){boite('Vider la liste ?','Tous les articles seront retirés.',[['viderOui','Vider','pri'],['fermer','Annuler','lien']])},
+  viderOui(){E.liste={};$('#boite').close();rendre(true)},
+  remplacer(){$('#boite').close();recevoir(true)},
+  fusionner(){$('#boite').close();recevoir(false)},
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const d=b.dataset;
+  if(b.id==='envoyer')return envoyer();
+  const revoir=n=>onglet==='catalogue'?majFiche(n):rendre();
+  if(d.p){if(E.liste[d.p])E.liste[d.p].q=Math.min(99,E.liste[d.p].q+1);else{E.liste[d.p]={q:1};const m=MARQUES[d.p];if(m?.v&&m.img)E.vus[d.p]=[m.c,m.v,RAYON[d.p]]}majFiche(d.p)}
+  else if(d.r){rayon=d.r;cherche='';rendre(true)}
+  else if(d.o){onglet=d.o;rendre(true)}
+  else if(d.c){E.liste[d.c].f=!E.liste[d.c].f;rendre()}
+  else if(d.u){E.liste[d.u].q=Math.min(99,E.liste[d.u].q+1);revoir(d.u)}
+  else if(d.m){if(--E.liste[d.m].q<1)delete E.liste[d.m];revoir(d.m)}
+  else if(d.a)ACTIONS[d.a](d);
+  garder();
+});
+document.addEventListener('input',e=>{if(e.target.id!=='cherche')return;cherche=e.target.value;$('#produits').innerHTML=produits();
+  document.querySelectorAll('.rayons button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rayon&&!cherche.trim()))});
+document.addEventListener('change',e=>{if(e.target.id!=='mag')return;E.mag=e.target.value;garder();rendre()});
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+window.addEventListener('hashchange',()=>{lireLien();rendre()});
+lireLien(); rendre();
+// Picard est vérifié à chaque ouverture, et au retour dans l'appli.
+actualiserPicard(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualiserPicard()});
+</script>
+</body>
+</html>

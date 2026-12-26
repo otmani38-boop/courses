@@ -49,10 +49,16 @@ textarea{resize:vertical;min-height:84px}
 .pas b{min-width:18px;text-align:center}
 .mots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 18px}
 .mot{position:relative;display:flex;border-bottom:1px solid var(--trait);font-size:14px}
-.mot .corps{min-height:48px;padding:6px 40px 6px 0;justify-content:center;overflow-wrap:anywhere}
-.mot.on .corps{padding-right:96px;font-weight:700}
+.mot .corps{min-height:48px;padding:6px 74px 6px 0;justify-content:center;overflow-wrap:anywhere}
+.mot.on .corps{padding-right:132px;font-weight:700}
 .mot .plus{top:8px;width:32px;height:32px}
 .mot .pas{top:4px}
+.opt{position:absolute;top:-8px;right:-4px;width:40px;height:40px;padding:0;background:none;color:var(--doux);font-size:18px;line-height:1}
+.mot .opt{top:4px;right:34px;width:36px}
+.mot.on .opt{right:94px}
+.choix{display:flex;flex-direction:column}
+.choix>*{display:flex;align-items:center;min-height:50px;padding:0;margin:0!important;background:none;border-bottom:1px solid var(--trait);color:inherit;font-size:16px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+a.sec{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 .autres>summary{padding:14px 0;color:var(--doux);font-size:14px;font-weight:600;cursor:pointer}
 .sec{min-height:44px;border-radius:12px;padding:0 14px;background:var(--gris);font-weight:600;font-size:14px}
 .carte{border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
@@ -97,6 +103,7 @@ dialog label{display:block;font-weight:600;margin:10px 0 6px}
   <nav aria-label="Navigation" id="nav"></nav>
 </div>
 <dialog id="boite"></dialog>
+<script src="photos.js"></script>
 <script>
 const ell = (x, y, rx, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
 const F = 'M24 15q1-10 12-10q0 10-12 10z';
@@ -236,7 +243,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
 
 // liste : {nom:{q:quantité,f:fait}} ; semaine : 7 recettes ou null ; mes : recettes perso ; perso : produits ajoutés
-let E={liste:{},semaine:Array(7).fill(null),mes:[],perso:[],mag:'Tous',vus:{}};
+let E={liste:{},semaine:Array(7).fill(null),mes:[],perso:[],mag:'Tous',vus:{},picard:[],fini:[]};
 try{E=Object.assign(E,JSON.parse(localStorage.getItem(CLE)))}catch(e){}
 let onglet='catalogue', rayon='De saison', cherche='';
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
@@ -250,13 +257,29 @@ const MARQUES={}; const PAR_SOUS={};
   MARQUES[cle]={m,b,n,q,c,img:`https://images.openfoodfacts.org/images/products/${d}/front_${v}.200.jpg`};PAR_SOUS[s].push(cle);
   for(const r in CATALOGUE)if(CATALOGUE[r][s])RAYON[cle]=r}}
 const PHOTOS={}; for(const l of FRAIS.trim().split('\n')){const k=l.indexOf('>');PHOTOS[l.slice(0,k)]=l.slice(k+1)}
-const image=n=>MARQUES[n]?.img||(PHOTOS[n]?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(PHOTOS[n])}?width=250`:'');
+// Exemples : la photo d'un vrai produit du même type, vérifiée à l'œil (code-barres~version de photo).
+const EXEMPLES={}; for(const l of (window.EXEMPLES_BRUT||'').split('\n')){const k=l.indexOf('>');if(k>0){const [c,v]=l.slice(k+1).split('~');EXEMPLES[l.slice(0,k)]=[c,v]}}
+// Photos prises par l'utilisateur : gardées sur ce téléphone seulement.
+const CLE_PH=CLE+'-photos'; let MESPH={}; try{MESPH=JSON.parse(localStorage.getItem(CLE_PH))||{}}catch(e){}
+const image=n=>MESPH[n]||MARQUES[n]?.img||(EXEMPLES[n]?adresse(...EXEMPLES[n]):'')||(PHOTOS[n]?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(PHOTOS[n])}?width=250`:'');
 const MAGASINS={Tous:'',Leclerc:'L',Franprix:'F',Auchan:'A',Lidl:'D',Picard:'P',G20:'-',Primaprix:'-'};
-const visible=n=>{const k=MAGASINS[E.mag]??'',m=MARQUES[n].m;return !k||m===k||(m==='N'&&k!=='P')};
+const visible=n=>{if(E.fini.includes(n))return false;const k=MAGASINS[E.mag]??'',m=MARQUES[n].m;return !k||m===k||(m==='N'&&k!=='P')};
 // ---- Mise à jour automatique : Open Food Facts, au plus une fois par semaine et par rayon ----
 const SEMAINE=7*864e5, CLE_MAJ=CLE+'-maj';
 let MAJ={}; try{MAJ=JSON.parse(localStorage.getItem(CLE_MAJ))||{}}catch(e){}
 const enCours={}, echec={};
+// Sans famille dans la base, on range d'après le nom.
+function parNom(n){
+  const t=plat(n).replace(/[’']/g,' '), sale=/legume|tomate|aperiti|poivron|\bsales\b|jambon/.test(t);
+  if(!sale&&/\bglacee?s?\b|sorbet|gelat|\bcones?\b|batonnet(?!.*pane)|vacherin|buche|milkshake|cassata|tortuga/.test(t))return 7;
+  if(!sale&&/chocolat|cioccolato|caramel|cake|bugne|bonbon|millefeuille|pecan|yaourt|yahourt|bonhomme|boules a neige|passion|biscotti|pains aux pommes|tarte.*(peche|pomme|quetsche)|fruits gourmands/.test(t))return 6;
+  if(/soupe|veloute|potage|chowder|aperiti|bouche|\bmini|tapas|feuillete|cassolette|foie gras|halloumi|taralli|tiropita|corn-dog|coffret|kadaif|kebbe|bulles|croustillant|burratin|bonbons|tartelette|koulouri|fritter|chips|lingot|saumon duo/.test(t))return 0;
+  if(/burger|hot-dog|sandwich|panini|quesadilla|ramen|ravioli|cannelloni|lasagn|girasoli|poutine|bowl|jambalaya|okonomiyaki|\briz\b|risotto|grilled|fondue|gratin|lobster|xiang|salade|crepe|nachos|patate douce|chaud froid/.test(t))return 1;
+  if(/jambon|\bpate (de|picard|superieur)|terrine|poularde|volaille|pintade|saucisse|charolais|porc|agneau|poulet|boulette|choripan/.test(t))return 3;
+  if(/crevette|jacques|homard|cabillaud|lotte|calmar|gambas|langouste|poisson|saumon|pesce|misto|polpi|fruits de mer|\bmer\b/.test(t))return 4;
+  if(/legume|poelee|epinard|pomme|haricot|puree|frites|courge|poivron|tomate|fruits|myrtille|mangue|citronelle/.test(t))return 5;
+  return 8;
+}
 const PICARD=['Apéritif et entrées','Plats cuisinés','Pizzas et tartes','Viandes et volailles','Poissons et fruits de mer','Légumes et fruits','Desserts et pâtisserie','Glaces et sorbets','Autres produits'];
 const FAMILLES=[[7,/ice-cream|sorbet|frozen-dessert/],[6,/dessert|cakes|pastries|viennoiserie|sweet-pies|crumble/],[2,/pizza|quiche|pies|tarts|doughs/],[0,/appetizer|starter|gyoza|dumpling|spring-roll|samosa|soup|dim-sum/],[1,/meals|dishes/],[4,/fish|seafood|shrimp/],[3,/meat|poultr|chicken|beef/],[5,/vegetable|fruit|potato|fries|herbs/]];
 const TAGS={'Fruits secs':'nuts dried-fruits','Volaille':'poultries','Charcuterie':'hams sausages','Poisson et fruits de mer':'smoked-salmons surimi','Végétarien':'meat-alternatives','Lait et œufs':'milks plant-based-milk-alternatives eggs','Beurre et crème':'butters creams','Fromages':'cheeses','Yaourts et desserts':'yogurts dairy-desserts','Plats et pâtes':'pizzas stuffed-pastas fresh-meals','Apéro et salades':'hummus olives prepared-salads','Pain':'sliced-breads flatbreads','Viennoiserie':'brioches cakes','Pâtes, riz et céréales':'pastas rices','Légumes secs':'pulses','Conserves':'canned-vegetables canned-fishes soups','Sauces et condiments':'tomato-sauces mayonnaises mustards','Huiles et vinaigres':'vegetable-oils vinegars','Sel, épices et bouillons':'spices','Apéritif':'crisps appetizers','Petit déjeuner':'breakfast-cereals coffees teas jams','Pâtisserie':'flours sugars','Biscuits et gâteaux':'biscuits','Chocolat et confiserie':'chocolates candies','Eaux et sirops':'waters syrups','Jus et sodas':'fruit-juices sodas iced-teas','Bières, vins et alcools':'beers','Légumes et frites':'frozen-vegetables frozen-fried-potatoes','Plats':'frozen-ready-made-meals','Glaces et desserts':'ice-creams-and-sorbets','Corps et cheveux':'b/shampoos b/shower-gels b/soaps b/deodorants b/sunscreens','Visage et maquillage':'b/face-creams b/micellar-waters','Dents et rasage':'b/toothpastes','Papier et protection':'d/toilet-papers','Linge':'d/laundry-detergents'};
@@ -269,16 +292,16 @@ const adresse=(c,v)=>`https://images.${v[1]===':'?BASES[v[0]]:'openfoodfacts'}.o
 const CODES=new Set(Object.values(MARQUES).map(m=>m.c));
 // x = [code, version photo, marque, nom, quantité, enseigne]
 function inscrire(x,sous,ray){
-  const [c,v,b,n,q,m,ok=1]=x; if(CODES.has(c))return;
+  const [c,v,b,n,q,m,ok=1,d,vu]=x; if(CODES.has(c))return;
   const cle=[b,n,q].filter(Boolean).join(' '); if(MARQUES[cle])return;
-  CODES.add(c); MARQUES[cle]={m,b,n,q,c,v,img:ok?adresse(c,v):''}; RAYON[cle]=ray; if(sous)(PAR_SOUS[sous]??=[]).push(cle); return cle;
+  CODES.add(c); MARQUES[cle]={m,b,n,q,c,v,img:ok?adresse(c,v):''}; if(d)Object.assign(MARQUES[cle],{d,vu}); RAYON[cle]=ray; if(sous)(PAR_SOUS[sous]??=[]).push(cle); return cle;
 }
 const charger=ray=>{for(const [sous,l] of Object.entries(MAJ[ray]?.l||{}))l.forEach(x=>inscrire(x,sous,ray))};
 Object.keys(MAJ).forEach(charger);
 for(const n in E.vus)if(!MARQUES[n]){const [c,v,ray]=E.vus[n];MARQUES[n]={m:'N',b:'',n,q:'',c,v,img:adresse(c,v)};RAYON[n]=ray}
 async function interroger(q,taille,page=1,tri='-unique_scans_n'){
   const u=new URL('https://search.openfoodfacts.org/search');
-  for(const [k,v] of Object.entries({q,page,page_size:taille,langs:'fr',sort_by:tri,fields:'code,product_name,brands,quantity,image_front_small_url,categories,last_modified_t'}))u.searchParams.set(k,v);
+  for(const [k,v] of Object.entries({q,page,page_size:taille,langs:'fr',sort_by:tri,fields:'code,product_name,brands,quantity,image_front_small_url,categories,last_modified_t,created_t,unique_scans_n'}))u.searchParams.set(k,v);
   const r=await fetch(u); if(!r.ok)throw Error(r.status); return (await r.json()).hits||[];
 }
 async function parTag(t,taille,page=1){
@@ -315,18 +338,36 @@ function lirePicard(h){
   if(!n||!/^\d{8,14}$/.test(h.code)||!(enseigne(b)==='P'||h.code.startsWith('3270160')))return null;
   n=n.replace(/^picard\s+/i,'').replace(/\s*surgelée?s?\.?$/i,'').slice(0,80); if(!n)return null; if(n===n.toUpperCase())n=n.toLowerCase(); n=n[0].toUpperCase()+n.slice(1);
   const c=(h.categories||[]).join(' '), f=FAMILLES.find(([,x])=>x.test(c)), v=/\/front_([a-z]{2}\.\d+)\.200\.jpg$/.exec(h.image_front_small_url||'');
-  return [PICARD[f?f[0]:8],[h.code,v?v[1]:'','Picard',n,(h.quantity||'').replace(/\s*(e|℮)$/,'').replace(/(\d)(g|kg|ml|cl|l)\b/i,'$1 $2').slice(0,16),'P',v?1:0]];
+  return [PICARD[f?f[0]:parNom(n)],[h.code,v?v[1]:'','Picard',n,(h.quantity||'').replace(/\s*(e|℮)$/,'').replace(/(\d)(g|kg|ml|cl|l)\b/i,'$1 $2').slice(0,16),'P',v?1:0,h.created_t||0,h.unique_scans_n||0]];
 }
 function remonterPicard(){
   for(const s of PICARD){(PAR_SOUS[s]||[]).forEach(n=>{CODES.delete(MARQUES[n].c);delete MARQUES[n]});delete PAR_SOUS[s]}
-  charger('Picard');
+  charger('Picard'); mesPicard();
   for(const n in E.vus)if(!MARQUES[n]){const [c,v,ray]=E.vus[n];MARQUES[n]={m:'N',b:'',n,q:'',c,v,img:adresse(c,v)};RAYON[n]=ray}
 }
+// Produits collés depuis picard.fr : {n:nom, l:lien, c et v:photo d'un produit jumeau de la base}
+function mesPicard(){for(const {n,c,v} of E.picard){const cle='Picard '+n;if(MARQUES[cle])continue;MARQUES[cle]={m:'P',b:'Picard',n,q:'',c:c||'',v,img:v?adresse(c,v):''};RAYON[cle]='Picard'}}
+mesPicard();
+const mots_=t=>plat(t).replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x&&!/^(de|du|des|d|l|la|le|les|a|au|aux|en|et)$/.test(x)).map(x=>x.length>3?x.replace(/[sx]$/,''):x);
+function jumeau(n){
+  const a=mots_(n); if(a.length<2)return {};
+  for(const k in MARQUES){const m=MARQUES[k];if(m.m!=='P'||!m.v||!m.img)continue;const b=mots_(m.n);if(b.length-a.length<2&&a.every(x=>b.includes(x)))return {c:m.c,v:m.v}}
+  return {};
+}
+const LIEN_PICARD=/picard\.fr\/produits\/([a-z0-9-]+?)-(\d{6,20})\.html/i;
+// Le nom vient du lien, sans accents : on les retrouve grâce aux noms déjà connus.
+function nomDuLien(t){
+  const m=LIEN_PICARD.exec(t); if(!m)return '';
+  const acc={}; for(const k in MARQUES)for(const w of (MARQUES[k].n+' '+k).toLowerCase().split(/[^\p{L}]+/u))if(w&&plat(w)!==w)acc[plat(w)]??=w;
+  const n=m[1].toLowerCase().split('-').filter(Boolean).map(w=>w.length>3&&acc[w]||w).join(' '); return n[0].toUpperCase()+n.slice(1);
+}
+// Vieille fiche presque jamais scannée : sans doute plus en rayon.
+const ancien=n=>{const m=MARQUES[n];return m.d&&m.d<1609459200&&m.vu<2};
 function montrerPicard(){if(onglet==='catalogue'&&rayon==='Picard'&&!cherche.trim())$('#produits').innerHTML=produits()}
 async function actualiserPicard(force){
   if(enCours.Picard||(!force&&Date.now()-(MAJ.Picard?.t||0)<FRAICHEUR))return;
   enCours.Picard=1; echec.Picard=0; montrerPicard();
-  const avant=MAJ.Picard, complet=!avant||avant.v!==2||Date.now()-avant.plein>SEMAINE, connus={};
+  const avant=MAJ.Picard, complet=!avant||avant.v!==3||Date.now()-avant.plein>SEMAINE, connus={};
   if(avant)for(const [s,l] of Object.entries(avant.l))for(const x of l)connus[x[0]]=[s,x];
   try{
     const lus={}; let max=avant?.s||0;
@@ -337,8 +378,8 @@ async function actualiserPicard(force){
     }
     if(complet&&!Object.values(lus).some(Boolean))throw Error('vide');
     const tous=complet?lus:{...connus,...lus};
-    const noter=()=>{const l={};for(const y of Object.values(tous))if(y)(l[y[0]]??=[]).push(y[1]);for(const s in l)l[s].sort((a,b)=>a[3].localeCompare(b[3],'fr'));
-      MAJ.Picard={v:2,t:Date.now(),s:max,plein:complet?Date.now():avant.plein,l};remonterPicard();montrerPicard()};
+    const noter=()=>{const l={};for(const y of Object.values(tous))if(y)(l[y[0]]??=[]).push(y[1]);for(const s in l)l[s].sort((a,b)=>b[7]-a[7]);
+      MAJ.Picard={v:3,t:Date.now(),s:max,plein:complet?Date.now():avant.plein,l};remonterPicard();montrerPicard()};
     enCours.Picard=0; if(complet||Object.keys(lus).length)noter(); else MAJ.Picard.t=Date.now();
     try{localStorage.setItem(CLE_MAJ,JSON.stringify(MAJ))}catch(e){}
   }catch(e){echec.Picard=1}
@@ -407,10 +448,10 @@ const recettes=()=>[...E.mes,...RECETTES.filter(deSaison)];
 const trouver=n=>E.mes.find(r=>r.n===n)||RECETTES.find(r=>r.n===n);
 
 const pas=n=>E.liste[n]?`<div class="pas"><button data-m="${esc(n)}" aria-label="Moins de ${esc(n)}">−</button><b>${E.liste[n].q}</b><button data-u="${esc(n)}" aria-label="Plus de ${esc(n)}">+</button></div>`:'<span class="plus"></span>';
-const fiche=(c,n,h)=>`<div class="${c}${E.liste[n]?' on':''}" data-f="${esc(n)}"><button class="corps" data-p="${esc(n)}">${h}</button>${pas(n)}</div>`;
+const fiche=(c,n,h)=>`<div class="${c}${E.liste[n]?' on':''}" data-f="${esc(n)}"><button class="corps" data-p="${esc(n)}">${h}</button><button class="opt" data-a="options" data-n="${esc(n)}" aria-label="Options pour ${esc(n)}">⋯</button>${pas(n)}</div>`;
 const mot=n=>fiche('mot',n,`<span>${esc(n)}</span>`);
 const dessin=id=>{const p=P[id];return `<svg width="76" height="76" viewBox="0 0 48 48" aria-hidden="true"><path d="${p[8]}" fill="${p[9]}"/><path d="${p[4]}" fill="${p[5]}"/><path d="${p[6]}" fill="${p[7]}"/></svg>`};
-const illustre=n=>!!(MARQUES[n]?.img||PHOTOS[n]||PAR_NOM[n]);
+const illustre=n=>!!(MESPH[n]||EXEMPLES[n]||MARQUES[n]?.img||PHOTOS[n]||PAR_NOM[n]);
 const tuile=n=>{const m=MARQUES[n];return fiche('tuile',n,`<span class="ph">${image(n)?`<img src="${esc(image(n))}" alt="" loading="lazy"${m?.m==='P'?' style="border-radius:8px"':''}>`:dessin(PAR_NOM[n])}</span>${m?`<small>${esc(m.b)}</small><span class="n">${esc(m.n)}</span><small>${esc(m.q)}</small>`:`<span class="n">${esc(n)}</span>`}`)};
 // Met à jour la fiche touchée sans recharger les photos.
 function majFiche(n){document.querySelectorAll('[data-f]').forEach(f=>{if(f.dataset.f!==n)return;f.classList.toggle('on',!!E.liste[n]);f.lastElementChild.outerHTML=pas(n)});pied()}
@@ -427,7 +468,15 @@ function produits(){
   }
   if(rayon==='De saison')return `<h2>Fruits de saison</h2>${grille(saisonnier('f'))}<h2>Légumes de saison</h2>${grille(saisonnier('l'))}`;
   if(rayon==='Mes ajouts')return `<h2>Mes ajouts</h2>${mots(E.perso)}`;
-  if(rayon==='Picard')return etatMaj('Picard')+PICARD.filter(s=>PAR_SOUS[s]?.length).map(s=>{const g=PAR_SOUS[s].filter(n=>MARQUES[n].img), t=PAR_SOUS[s].filter(n=>!MARQUES[n].img);return `<h2>${s}</h2>${grille(g)}${!t.length?'':`<details class="autres"><summary>${t.length} autres, sans photo</summary>${mots(t)}</details>`}`}).join('');
+  if(rayon==='Picard'){
+    const miens=E.picard.map(p=>'Picard '+p.n).filter(n=>MARQUES[n]&&visible(n)), bloc=l=>{const t=l.filter(n=>!illustre(n));return grille(l.filter(illustre))+(t.length?`<details class="autres"><summary>${t.length} ${t.length>1?'autres':'autre'}, sans photo</summary>${mots(t)}</details>`:'')};
+    const la=PICARD.map(s=>[s,(PAR_SOUS[s]||[]).filter(visible)]), vieux=la.flatMap(([,l])=>l.filter(ancien)), caches=E.fini.filter(n=>MARQUES[n]);
+    return etatMaj('Picard')+`<div class="actions"><button class="sec" data-a="coller">Coller un produit Picard</button><a class="sec" href="https://www.picard.fr/" target="_blank" rel="noopener">Ouvrir picard.fr</a></div>`
+      +(miens.length?`<h2>Ajoutés par toi</h2>${grille(miens.filter(illustre))}${mots(miens.filter(n=>!illustre(n)))}`:'')
+      +la.map(([s,l])=>[s,l.filter(n=>!ancien(n))]).filter(([,l])=>l.length).map(([s,l])=>`<h2>${s}</h2>${bloc(l)}`).join('')
+      +(vieux.length?`<details class="autres" style="margin-top:20px"><summary>${vieux.length} ${vieux.length>1?'produits':'produit'} peut-être plus en vente</summary>${bloc(vieux)}</details>`:'')
+      +(caches.length?`<details class="autres"><summary>${caches.length} ${caches.length>1?'masqués':'masqué'}</summary>${mots(caches)}</details>`:'');
+  }
   return etatMaj(rayon)+Object.entries(CATALOGUE[rayon]).map(([s,l])=>{
     const g=l.split('|'), t=[...g.filter(illustre),...(PAR_SOUS[s]||[]).filter(visible)], r=g.filter(n=>!illustre(n));
     return `<h2>${s}</h2>${grille(t)}${!r.length?'':t.length?`<details class="autres"><summary>${r.length} autres, sans marque ni photo</summary>${mots(r)}</details>`:mots(r)}${boutonPlus(s)}`}).join('');
@@ -515,11 +564,52 @@ async function envoyer(){
   try{await navigator.clipboard.writeText(texte);info('Liste copiée, colle-la dans un message')}catch(e){info("L'envoi n'est pas possible ici")}
 }
 
+function ouvrirOptions(n){
+  const m=MARQUES[n], p=m?.m==='P', perso=E.picard.find(x=>'Picard '+x.n===n), cache=E.fini.includes(n), d=`data-n="${esc(n)}"`;
+  const lien=perso?.l||'https://www.picard.fr/recherche?q='+encodeURIComponent(m?.n||n);
+  $('#boite').innerHTML=`<h2>${esc(m?m.n:n)}</h2><div class="choix">${p?`<a href="${esc(lien)}" target="_blank" rel="noopener">Voir chez Picard</a>`:''}
+  <label>${MESPH[n]?'Changer ma photo':'Mettre ma photo'}<input type="file" accept="image/*" id="photo" ${d} style="position:absolute;width:1px;height:1px;padding:0;opacity:0"></label>
+  ${MESPH[n]?`<button data-a="sansPhoto" ${d}>Enlever ma photo</button>`:''}${perso?`<button data-a="supprimer" ${d}>Supprimer ce produit</button>`:p?`<button data-a="fini" ${d}>${cache?'Remettre dans le catalogue':'Plus en vente, masquer'}</button>`:''}</div>
+  <div class="actions"><button class="sec" data-a="fermer">Fermer</button></div>`;
+  $('#boite').showModal();
+}
+const garderPhotos=()=>{try{localStorage.setItem(CLE_PH,JSON.stringify(MESPH));return true}catch(e){return false}};
+// Réduit la photo avant de la garder : environ 15 Ko.
+async function mettrePhoto(n,f){
+  const u=URL.createObjectURL(f);
+  try{
+    const i=new Image();i.src=u;await i.decode();
+    const k=Math.min(1,300/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    const avant=MESPH[n];MESPH[n]=c.toDataURL('image/jpeg',.8);
+    if(!garderPhotos()){if(avant)MESPH[n]=avant;else delete MESPH[n];info('Plus assez de place pour cette photo')}else info('Photo ajoutée');
+  }catch(e){info("Cette photo n'a pas pu être lue")}
+  URL.revokeObjectURL(u);$('#boite').close();rendre();
+}
 const ACTIONS={
+  options(d){ouvrirOptions(d.n)},
+  sansPhoto(d){delete MESPH[d.n];garderPhotos();$('#boite').close();rendre()},
+  fini(d){const k=E.fini.indexOf(d.n);if(k<0)E.fini.push(d.n);else E.fini.splice(k,1);$('#boite').close();rendre();info(k<0?'Produit masqué':'Produit remis')},
+  supprimer(d){E.picard=E.picard.filter(p=>'Picard '+p.n!==d.n);delete MARQUES[d.n];delete RAYON[d.n];delete E.liste[d.n];delete MESPH[d.n];garderPhotos();$('#boite').close();rendre()},
+  async coller(){
+    let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+    if(!LIEN_PICARD.test(t))t='';
+    $('#boite').innerHTML=`<h2>Ajouter un produit Picard</h2><p class="doux">Sur la page du produit, touche Partager puis Copier, et colle le lien ici.</p>
+    <label for="pl">Lien picard.fr</label><input id="pl" type="url" autocomplete="off" placeholder="https://www.picard.fr/produits/…" value="${esc(t)}">
+    <label for="pn">Nom</label><input id="pn" maxlength="80" autocomplete="off" value="${esc(nomDuLien(t))}">
+    <div class="actions"><button class="pri" data-a="ajoutPicard">Ajouter</button><button class="lien" data-a="fermer">Annuler</button></div>`;
+    $('#boite').showModal();
+  },
+  ajoutPicard(){
+    const n=$('#pn').value.replace(/\s+/g,' ').trim(); if(!n)return $('#pn').focus();
+    const m=LIEN_PICARD.exec($('#pl').value), cle='Picard '+n;
+    if(!MARQUES[cle]){E.picard.unshift({n,l:m?`https://www.picard.fr/produits/${m[1].toLowerCase()}-${m[2]}.html`:'',...jumeau(n)});mesPicard()}
+    ajouter([cle]);$('#boite').close();rendre();info('Ajouté à la liste');
+  },
   plus(d){voirPlus(d.s,rayon)},
   suite(){chercherWeb(true)},
   maj(){actualiser(rayon,true);$('#produits').innerHTML=produits()},
-  credits(){$('#boite').innerHTML=`<h2>Origine des photos</h2><p>Produits : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, Open Beauty Facts et Open Products Facts, données sous <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">licence ODbL</a>, photos sous <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a>. Les marques appartiennent à leurs propriétaires.</p><p>Fruits et légumes : Wikimedia Commons, auteur et licence sur chaque page.</p><p>${Object.entries(PHOTOS).map(([n,f])=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</p><div class="actions"><button class="sec" data-a="fermer">Fermer</button></div>`;$('#boite').showModal()},
+  credits(){$('#boite').innerHTML=`<h2>Origine des photos</h2><p>Produits : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, Open Beauty Facts et Open Products Facts, données sous <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">licence ODbL</a>, photos sous <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a>. Les marques appartiennent à leurs propriétaires.</p><p>Produits sans marque : la photo d'un exemple, tirée des mêmes bases. Tu peux acheter une autre marque.</p><p>Fruits et légumes : Wikimedia Commons, auteur et licence sur chaque page.</p><p>${Object.entries(PHOTOS).map(([n,f])=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${n}</a>`).join(', ')}</p><div class="actions"><button class="sec" data-a="fermer">Fermer</button></div>`;$('#boite').showModal()},
   creer(){const n=cherche.trim().slice(0,80);if(!TOUS.includes(n)&&!E.perso.includes(n))E.perso.push(n);ajouter([n]);cherche='';info('Ajouté à la liste');rendre()},
   choisir(d){ouvrirChoix(+d.k)},
   oter(d){E.semaine[d.k]=null;rendre()},
@@ -550,7 +640,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id!=='cherche')return;cherche=e.target.value;web={q:'',l:[],occupe:cherche.trim().length>2};clearTimeout(attente);attente=setTimeout(()=>chercherWeb(),600);$('#produits').innerHTML=produits();
   document.querySelectorAll('.rayons button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rayon&&!cherche.trim()))});
-document.addEventListener('change',e=>{if(e.target.id!=='mag')return;E.mag=e.target.value;garder();rendre()});
+document.addEventListener('input',e=>{if(e.target.id==='pl'){const n=nomDuLien(e.target.value);if(n)$('#pn').value=n}});
+document.addEventListener('change',e=>{if(e.target.id==='photo'&&e.target.files[0])return mettrePhoto(e.target.dataset.n,e.target.files[0]);if(e.target.id!=='mag')return;E.mag=e.target.value;garder();rendre()});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 window.addEventListener('hashchange',()=>{lireLien();rendre()});
 lireLien(); rendre();
